@@ -5,7 +5,8 @@ This file provides guidance to AI agents when working with code in this reposito
 ## Overview
 
 Homelab infrastructure-as-code for a single Kubernetes cluster, `rosequartz`, deployed entirely via Flux CD.
-No stacks are defined in Pulumi; the only remaining use of Pulumi is `hack/pki-ca-secret.sh`, which pulls the CA out of the external `UnstoppableMango/pki/prod` stack.
+No stacks are defined in Pulumi.
+`hack/pki-ca-secret.sh` reads UnMango Private CA 01 from the `UnstoppableMango/pki` Key Vault (`unmango-pki-kv`) into the stub behind `infrastructure/configs/cert-manager-system/issuers/private-ca-sealed.yml`.
 
 ## Commands
 
@@ -94,6 +95,16 @@ A Flux Kustomization holding an `ExternalSecret` depends on `infra-configs-exter
 Never seal a credential the cluster already generates, such as an ObjectBucketClaim's keys, even when the consumer needs it in another shape.
 Reshape it in place with a namespace-local `SecretStore` on the `kubernetes` provider, authenticated by a ServiceAccount whose Role can `get` only the source Secret, and an `ExternalSecret` whose `target.template` renders the shape the consumer wants.
 `infrastructure/configs/velero-system/ceph-credentials.yml` is the example; its Kustomization depends on `infra-external-secrets` for the CRDs, since it needs no cluster store.
+
+### Certificates
+
+Two ClusterIssuers, split by who has to trust the cert:
+
+- `thecluster.lan` signs what a browser or LAN device sees, from UnMango Private CA 01 in `UnstoppableMango/pki`, which chains to the UnMango Root CA G2.
+  That CA is name-constrained to `thecluster.lan`, `internal`, `home.arpa`, `local`, and `localhost`, so a Service name or `*.svc` cannot come from it.
+- `cluster-internal` signs in-cluster service and client certs from a self-signed CA that never leaves the cluster.
+
+The `thecluster-lan-ca` Bundle fans both CAs (the root inline, the internal CA from its Secret) out to every namespace as a ConfigMap.
 
 ### Sealing and unsealing
 

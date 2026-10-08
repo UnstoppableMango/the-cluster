@@ -8,7 +8,7 @@ spec:
   issuerRef:
     group: cert-manager.io
     kind: ClusterIssuer
-    name: thecluster.lan
+    name: cluster-internal
   # Path-style S3 only, so no per-bucket names.
   dnsNames:
     - rook-ceph-rgw-s3
@@ -26,7 +26,7 @@ spec:
   issuerRef:
     group: cert-manager.io
     kind: ClusterIssuer
-    name: thecluster.lan
+    name: cluster-internal
   dnsNames:
     - rook-ceph-rgw-s3-fast
     - rook-ceph-rgw-s3-fast.rook-ceph
