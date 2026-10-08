@@ -5,7 +5,6 @@ DOMAIN      := thecluster.io
 NIX_FLAGS ?= --extra-experimental-features pipe-operators
 
 FLUX_SOURCE ?= flux-system
-PKI_VAULT   ?= unmango-pki-kv
 
 # The installation set names each RenovateJob thecluster-<account>.
 RENOVATE_JOB ?= thecluster-unstoppablemango
@@ -23,11 +22,6 @@ check:
 	nix $(NIX_FLAGS) flake check
 
 update: flake.lock
-
-.PHONY: hack/secrets/infrastructure/configs/cert-manager-system/issuers/private-ca.yml
-hack/secrets/infrastructure/configs/cert-manager-system/issuers/private-ca.yml:
-	@mkdir -p $(@D)
-	PKI_VAULT=$(PKI_VAULT) hack/pki-ca-secret.sh $@
 
 # One rule per top-level directory: make matches a slashless pattern against
 # the file name alone, so a bare `%-sealed.yml` looks for the stub in the wrong
