@@ -17,7 +17,7 @@ kind: StorageClass
 metadata:
   name: standard-rwo
   annotations:
-    # StorageClass parameters are immutable, so Flux must recreate the class to change them.
+    # StorageClass parameters are immutable.
     kustomize.toolkit.fluxcd.io/force: enabled
 provisioner: rook-ceph.rbd.csi.ceph.com
 parameters:
