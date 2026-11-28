@@ -25,8 +25,7 @@ spec:
       spec:
         runtimeClassName: nested-containers
         hostUsers: false
-        # A job can still reach the shared kernel. gaea holds attic's signing key and the
-        # builder VM's agent tokens, so an escaped job must not land there.
+        # gaea holds attic's signing key.
         affinity:
           nodeAffinity:
             requiredDuringSchedulingIgnoredDuringExecution:
