@@ -1,0 +1,15 @@
+# nginx's 60s proxy timeouts fail the commit of a multi-GB layer, which the
+# registry copies within the bucket before it answers.
+apiVersion: gateway.nginx.org/v1alpha1
+kind: ProxySettingsPolicy
+metadata:
+  name: harbor
+  namespace: harbor-system
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: goharbor-route
+  timeout:
+    read: 15m
+    send: 15m

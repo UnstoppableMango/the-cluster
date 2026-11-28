@@ -8,5 +8,6 @@ resources:
   - namespace.yml
   - object-bucket-claim.yml
   - oidc-sealed.yml
-  - proxy-cache.yml
   - postgres-cluster.yml
+  - proxy-cache.yml
+  - proxy-settings-policy.yml
