@@ -529,3 +529,19 @@ spec:
   dependsOn:
     - name: infra-pulumi-system
     - name: infra-configs-external-secrets
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: apps-pulumi
+  namespace: flux-system
+spec:
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+  path: ./apps/pulumi
+  interval: 10m
+  prune: true
+  wait: true
+  dependsOn:
+    - name: infra-configs-rook-ceph-storage

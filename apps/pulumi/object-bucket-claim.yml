@@ -1,0 +1,8 @@
+apiVersion: objectbucket.io/v1alpha1
+kind: ObjectBucketClaim
+metadata:
+  name: pulumi-state
+  namespace: pulumi
+spec:
+  bucketName: pulumi-state
+  storageClassName: bucket-retain
