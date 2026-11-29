@@ -11,3 +11,4 @@ resources:
   - ceph-object-store.yml
   - ceph-object-store-storage-class.yml
   - ceph-object-store-fast.yml
+  - s3-http-route.yml
