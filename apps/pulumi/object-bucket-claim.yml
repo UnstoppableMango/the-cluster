@@ -1,0 +1,10 @@
+# State for self-managed Pulumi stacks, one prefix per project.
+# Pulumi cannot create its own backend, so Flux owns the bucket.
+apiVersion: objectbucket.io/v1alpha1
+kind: ObjectBucketClaim
+metadata:
+  name: pulumi-state
+  namespace: pulumi
+spec:
+  bucketName: pulumi-state
+  storageClassName: bucket-retain
