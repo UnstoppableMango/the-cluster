@@ -1,0 +1,30 @@
+# LAN access to RGW for clients outside the cluster.
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: s3
+  namespace: rook-ceph
+spec:
+  parentRefs:
+    - name: nginx
+      namespace: nginx-gateway
+  hostnames:
+    - s3.thecluster.lan
+  rules:
+    - backendRefs:
+        - name: rook-ceph-rgw-s3
+          port: 80
+---
+# nginx's 1m default body size fails any larger object upload.
+apiVersion: gateway.nginx.org/v1alpha1
+kind: ClientSettingsPolicy
+metadata:
+  name: s3
+  namespace: rook-ceph
+spec:
+  targetRef:
+    group: gateway.networking.k8s.io
+    kind: HTTPRoute
+    name: s3
+  body:
+    maxSize: "0"
