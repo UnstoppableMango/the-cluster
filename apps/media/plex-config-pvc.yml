@@ -13,3 +13,19 @@ spec:
   resources:
     requests:
       storage: 500Gi
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: plex-config-v2
+  namespace: media
+  labels:
+    backup.thecluster.io/schedule: daily
+    backup.thecluster.io/thecluster: "true"
+spec:
+  storageClassName: fast-rwo
+  accessModes:
+    - ReadWriteOncePod
+  resources:
+    requests:
+      storage: 500Gi
