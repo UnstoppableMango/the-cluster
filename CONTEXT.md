@@ -10,6 +10,10 @@ The homelab Kubernetes cluster and the services it hosts for one household.
 The one name a service is known by, which every client stores and which resolves wherever the client happens to be.
 _Avoid_: public URL, LAN URL
 
+**Shown namespace**:
+A namespace Backstage may read; every other namespace is hidden from it, and from everyone signed in to it, by construction.
+_Avoid_: public namespace, visible namespace
+
 **Entry point**:
 A path by which traffic reaches the cluster: the LAN, the Cloudflare tunnel, and later Tailscale.
 _Avoid_: ingress (overloaded with the Kubernetes kind)
