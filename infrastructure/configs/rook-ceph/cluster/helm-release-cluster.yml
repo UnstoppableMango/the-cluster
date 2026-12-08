@@ -82,7 +82,15 @@ spec:
       removeOSDsIfOutAndSafeToRemove: true
       # The log collector is an idle logrotate loop, and the chart default reserves
       # about four cores and 3Gi across every ceph pod.
+      # The mgr's working set already reaches the chart's memory limit, and the
+      # cgroup OOM-kills it around midnight UTC most days.
       resources:
+        mgr:
+          requests:
+            cpu: 500m
+            memory: 1Gi
+          limits:
+            memory: 3Gi
         logcollector:
           requests:
             cpu: 10m
