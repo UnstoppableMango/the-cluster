@@ -20,6 +20,10 @@ _Avoid_: ingress (overloaded with the Kubernetes kind)
 The small, known set of people a service is run for, each with an account declared in Keycloak.
 _Avoid_: users, tenants, customers
 
+**Guest**:
+A person outside the household with a Keycloak account, let into only the services that name them, such as coworkers shown Backstage.
+_Avoid_: external user, demo user
+
 **Break-glass admin**:
 A local administrator account inside a service that works when Keycloak does not.
 _Avoid_: root, emergency user
