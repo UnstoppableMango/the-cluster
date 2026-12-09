@@ -13,6 +13,8 @@ spec:
     name: backstage
   # https://github.com/unmango/charts/blob/main/charts/backstage/values.yaml
   values:
+    image:
+      tag: 1.0.0
     appConfig:
       backend:
         database:
