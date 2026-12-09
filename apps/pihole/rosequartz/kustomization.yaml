@@ -31,11 +31,11 @@ patches:
     patch: |-
       - op: add
         path: /spec/values/ftl/misc_dnsmasq_lines
-        value: address=/g10agosdav.thecluster.io/cloud.thecluster.io/office.thecluster.io/10.0.69.200;filter-rr=HTTPS
+        value: address=/g10agosdav.thecluster.io/cloud.thecluster.io/office.thecluster.io/backstage.thecluster.io/10.0.69.200;filter-rr=HTTPS
   - target:
       kind: HelmRelease
       name: pihole-b
     patch: |-
       - op: add
         path: /spec/values/ftl/misc_dnsmasq_lines
-        value: address=/g10agosdav.thecluster.io/cloud.thecluster.io/office.thecluster.io/10.0.69.200;filter-rr=HTTPS
+        value: address=/g10agosdav.thecluster.io/cloud.thecluster.io/office.thecluster.io/backstage.thecluster.io/10.0.69.200;filter-rr=HTTPS

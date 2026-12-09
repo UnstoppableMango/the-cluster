@@ -1,0 +1,8 @@
+apiVersion: objectbucket.io/v1alpha1
+kind: ObjectBucketClaim
+metadata:
+  name: postgres-backups
+  namespace: backstage
+spec:
+  bucketName: backstage-postgres-backups
+  storageClassName: bucket-retain
