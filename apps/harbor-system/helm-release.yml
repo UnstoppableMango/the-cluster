@@ -20,6 +20,21 @@ spec:
       sourceRef:
         kind: HelmRepository
         name: harbor
+  postRenderers:
+    - kustomize:
+        patches:
+          - target:
+              kind: HTTPRoute
+              name: goharbor-route
+            patch: |-
+              - op: add
+                path: /spec/rules/0/filters
+                value:
+                  - type: ExtensionRef
+                    extensionRef:
+                      group: gateway.nginx.org
+                      kind: SnippetsFilter
+                      name: harbor
   # https://github.com/goharbor/harbor-helm/blob/v1.19.2/values.yaml
   values:
     # At the default fullname the chart's harbor-registry ConfigMap and Secret

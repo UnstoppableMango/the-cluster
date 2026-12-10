@@ -1,0 +1,11 @@
+# nginx spools a whole request body to disk before it starts sending to Harbor,
+# so a multi-GB layer push writes the layer twice.
+apiVersion: gateway.nginx.org/v1alpha1
+kind: SnippetsFilter
+metadata:
+  name: harbor
+  namespace: harbor-system
+spec:
+  snippets:
+    - context: http.server.location
+      value: proxy_request_buffering off;

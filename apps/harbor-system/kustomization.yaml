@@ -11,3 +11,4 @@ resources:
   - postgres-cluster.yml
   - proxy-cache.yml
   - proxy-settings-policy.yml
+  - snippets-filter.yml
