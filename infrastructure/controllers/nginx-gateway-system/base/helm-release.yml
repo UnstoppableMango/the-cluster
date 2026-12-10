@@ -27,6 +27,8 @@ spec:
         enable: true
       productTelemetry:
         enable: false
+      snippets:
+        enable: true
       # No CPU limit: the replicas hold a leader election.
       resources:
         requests:
