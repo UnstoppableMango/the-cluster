@@ -1,0 +1,33 @@
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: postgres
+  namespace: backstage
+spec:
+  instances: 2
+  plugins:
+    - name: barman-cloud.cloudnative-pg.io
+      isWALArchiver: true
+      parameters:
+        barmanObjectName: postgres-backups
+  inheritedMetadata:
+    labels:
+      backup.thecluster.io/schedule: daily
+      backup.thecluster.io/backblaze: 'true'
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+    limits:
+      memory: 512Mi
+  postgresql:
+    # Backstage authenticates with the generated password, so this keeps it on TLS.
+    pg_hba:
+      - hostnossl backstage backstage all reject
+  storage:
+    storageClass: fast-rwo
+    size: 5Gi
+  bootstrap:
+    initdb:
+      database: backstage
+      owner: backstage

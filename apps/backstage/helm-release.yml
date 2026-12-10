@@ -1,0 +1,74 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: backstage
+  namespace: backstage
+spec:
+  interval: 10m
+  maxHistory: 2
+  releaseName: backstage
+  targetNamespace: backstage
+  chartRef:
+    kind: OCIRepository
+    name: backstage
+  # https://github.com/unmango/charts/blob/main/charts/backstage/values.yaml
+  values:
+    appConfig:
+      backend:
+        database:
+          # The app role cannot create a database per plugin.
+          pluginDivisionMode: schema
+          connection:
+            database: backstage
+            ssl:
+              ca: ${POSTGRES_CA}
+      kubernetes:
+        serviceLocatorMethod:
+          type: multiTenant
+        clusterLocatorMethods:
+          - type: config
+            clusters:
+              - name: rosequartz
+                url: https://kubernetes.default.svc
+                authProvider: serviceAccount
+                caFile: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
+    env:
+      - name: POSTGRES_HOST
+        valueFrom:
+          secretKeyRef: { name: postgres-app, key: host }
+      - name: POSTGRES_PORT
+        valueFrom:
+          secretKeyRef: { name: postgres-app, key: port }
+      - name: POSTGRES_USER
+        valueFrom:
+          secretKeyRef: { name: postgres-app, key: username }
+      - name: POSTGRES_PASSWORD
+        valueFrom:
+          secretKeyRef: { name: postgres-app, key: password }
+      - name: POSTGRES_CA
+        valueFrom:
+          secretKeyRef: { name: postgres-ca, key: ca.crt }
+    # KEYCLOAK_CLIENT_SECRET and AUTH_SESSION_SECRET.
+    envFrom:
+      - secretRef:
+          name: backstage-oidc
+    # One hostname: the Cloudflare tunnel from anywhere, the nginx Gateway on
+    # the LAN, as for Nextcloud (docs/adr/0002).
+    httpRoute:
+      enabled: true
+      parentRefs:
+        - name: cloudflare
+          namespace: cloudflare-system
+          sectionName: backstage
+        - name: nginx
+          namespace: nginx-gateway
+          sectionName: backstage
+      hostnames:
+        - backstage.thecluster.io
+    # TODO: size from measured usage.
+    resources:
+      requests:
+        cpu: 100m
+        memory: 512Mi
+      limits:
+        memory: 1Gi

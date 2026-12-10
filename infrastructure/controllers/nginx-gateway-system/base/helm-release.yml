@@ -121,3 +121,18 @@ spec:
                   selector:
                     matchLabels:
                       kubernetes.io/metadata.name: collabora
+            - name: backstage
+              hostname: backstage.thecluster.io
+              port: 443
+              protocol: HTTPS
+              tls:
+                mode: Terminate
+                certificateRefs:
+                  - name: backstage-tls
+                    namespace: backstage
+              allowedRoutes:
+                namespaces:
+                  from: Selector
+                  selector:
+                    matchLabels:
+                      kubernetes.io/metadata.name: backstage
