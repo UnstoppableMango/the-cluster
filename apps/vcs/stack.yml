@@ -19,6 +19,12 @@ spec:
       type: Literal
       literal:
         value: "true"
+    # Rewriting the 6MB state to B2 after every step stretches a run to 1.5h,
+    # long enough for the operator's stream to drop and strand the lock.
+    PULUMI_SKIP_CHECKPOINTS:
+      type: Literal
+      literal:
+        value: "true"
     PULUMI_CONFIG_PASSPHRASE:
       type: Secret
       secret:
