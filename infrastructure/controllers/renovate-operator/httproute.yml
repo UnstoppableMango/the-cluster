@@ -1,0 +1,23 @@
+# GitHub delivers the thecluster App's events here. Nothing else on the host
+# routes, so the UI never leaves the LAN, and Anubis stays off, since GitHub
+# can't solve a challenge.
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: renovate-webhook
+  namespace: renovate-operator
+spec:
+  parentRefs:
+    - name: cloudflare
+      namespace: cloudflare-system
+      sectionName: renovate
+  hostnames:
+    - renovate.thecluster.io
+  rules:
+    - matches:
+        - path:
+            type: Exact
+            value: /webhook/v1/github
+      backendRefs:
+        - name: renovate-operator
+          port: 8082

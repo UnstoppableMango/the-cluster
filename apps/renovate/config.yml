@@ -1,0 +1,69 @@
+# Renovate's global config, mounted into every discovery and executor pod by
+# the RenovateJobTemplate. The operator injects RENOVATE_TOKEN.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: renovate-config
+  namespace: renovate
+data:
+  config.json5: |
+    {
+      platform: 'github',
+      // Each installation's token sees only its own account, so one list
+      // covers both.
+      autodiscoverFilter: [
+        '!unmango/safir',
+        '!unmango/game',
+        '!unmango/pulumi-pihole',
+        '!unmango/thecluster',
+        '!unmango/pulumi-commandx',
+        '!UnstoppableMango/aytdlw',
+        '!UnstoppableMango/dotnet-nfs-client',
+        '!UnstoppableMango/haskell-snake',
+        '!UnstoppableMango/imaug-2022-bicep',
+        '!UnstoppableMango/katas',
+        '!UnstoppableMango/rust-os',
+        '!UnstoppableMango/az-swa-demo',
+        '!UnstoppableMango/pulumi-talos-80-repro',
+        '!UnstoppableMango/blocky-controller',
+        '!UnstoppableMango/palumi-world',
+        '!UnstoppableMango/fsharp-property-testing',
+        '!UnstoppableMango/pulumi-ci-mgmt',
+        '!UnstoppableMango/everybody-codes',
+        '!UnstoppableMango/jpl-notes',
+        '!UnstoppableMango/pulumi-kubernetes-the-hard-way',
+        '!UnstoppableMango/Docker.FSharp',
+        '!UnstoppableMango/Docker.Dotnet.FSharp',
+        '!UnstoppableMango/dotnet-proxmox-client',
+        '!UnstoppableMango/imaug',
+        '!UnstoppableMango/mango-mtg',
+        '!UnstoppableMango/proxmox-client',
+        '!UnstoppableMango/pulumi-imaug',
+        '!UnstoppableMango/pulumi-proxmox',
+        '!UnstoppableMango/SE3730_Tutorial',
+        '!UnstoppableMango/gast',
+        '!UnstoppableMango/perry-operator',
+        '!UnstoppableMango/pfsense',
+        '!UnstoppableMango/kubernetes-the-wrong-way',
+        '!UnstoppableMango/http',
+        '!UnstoppableMango/rest',
+        '!UnstoppableMango/xml',
+        '!UnstoppableMango/fp-cs',
+        '!UnstoppableMango/sai-ama',
+        '!UnstoppableMango/openshift-lab',
+      ],
+      presetCachePersistence: true,
+      // Arguments are constrained because the command runs in a shell
+      // after templating; see .github/renovate.json.
+      allowedCommands: [
+        '^node hack/renovate-fetchurl-hash\\.mjs nix/[\\w./-]+\\.nix [\\w.-]+/[\\w.-]+ v?[\\d.]+$',
+        '^node hack/renovate-chart-hash\\.mjs infrastructure/controllers/[\\w.-]+/helm-release\\.yml$',
+        // The gomod2nix preset in UnstoppableMango/renovate-config.
+        '^go run github\\.com/nix-community/gomod2nix@v[\\w.-]+ --dir \\. --outdir [\\w./-]+$',
+        // The nuget2nix preset in UnstoppableMango/renovate-config, as
+        // UnstoppableMango/tdl extends it.
+        '^go run \\./tools/nugetdeps$',
+        // UnstoppableMango/dotfiles refetches the Claude Code release manifest.
+        '^node overlays/update-claude-code-manifest\\.mjs \\d+\\.\\d+\\.\\d+$',
+      ],
+    }

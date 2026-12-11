@@ -1,10 +1,10 @@
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
-  - configmap.yml
-  - helm-release-unmango.yml
-  - helm-release-unstoppablemango.yml
-  - helm-repository.yml
+  - config.yml
+  - installation-set.yml
   - namespace.yml
   - redis.yml
   - secret-sealed.yml
+  - template.yml
+  - webhook-sealed.yml
