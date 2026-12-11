@@ -4,7 +4,7 @@ metadata:
   name: renovate
   namespace: renovate
 spec:
-  image: ghcr.io/renovatebot/renovate:45.3.2
+  image: ghcr.io/renovatebot/renovate:45.28.5
   # Hourly at a minute derived from each job's name, so the accounts don't
   # start together. Webhooks cover checkbox clicks in between.
   schedule: CRON_TZ=America/Chicago H * * * *
