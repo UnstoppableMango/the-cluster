@@ -60,13 +60,15 @@
 			]
 		},
 		{
-			"description": "Nixery builds every image from the one nixpkgs commit in NIXERY_CHANNEL (docs/adr/0001-nixery.md), so that commit tracks the nixos-unstable branch head.",
+			"description": "Nixery builds every image from the one nixpkgs commit in NIXERY_CHANNEL (docs/adr/0001-nixery.md), and the Gitea runner takes its tools from NIXPKGS, so both commits track the nixos-unstable branch head.",
 			"customType": "regex",
 			"managerFilePatterns": [
-				"/^apps/nixery/deployment\\.yml$/"
+				"/^apps/nixery/deployment\\.yml$/",
+				"/^apps/gitea-runners/stateful-set\\.yml$/"
 			],
 			"matchStrings": [
-				"name: NIXERY_CHANNEL\\s+value: \"?(?<currentDigest>[a-f0-9]{40})\"?"
+				"name: NIXERY_CHANNEL\\s+value: \"?(?<currentDigest>[a-f0-9]{40})\"?",
+				"name: NIXPKGS\\s+value: \"?github:NixOS/nixpkgs/(?<currentDigest>[a-f0-9]{40})\"?"
 			],
 			"depNameTemplate": "nixpkgs",
 			"packageNameTemplate": "https://github.com/NixOS/nixpkgs",
@@ -76,9 +78,10 @@
 	],
 	"packageRules": [
 		{
-			"description": "git-refs gives NIXERY_CHANNEL no release timestamp, so the nix preset's minimumReleaseAge would hold it forever.",
+			"description": "git-refs gives a nixpkgs commit no release timestamp, so the nix preset's minimumReleaseAge would hold it forever.",
 			"matchFileNames": [
-				"apps/nixery/deployment.yml"
+				"apps/nixery/deployment.yml",
+				"apps/gitea-runners/stateful-set.yml"
 			],
 			"matchDatasources": [
 				"git-refs"
