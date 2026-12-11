@@ -72,11 +72,11 @@ spec:
           # stalls a BlueFS read now and then. At the default of 1, each stall
           # raises BLUESTORE_SLOW_OP_ALERT for a day.
           bluestore_slow_ops_warn_threshold: "10"
-        # Three concurrent scrubs saturated the 12.7-weight HDDs on gaea, which hold
-        # the most PGs. mClock ignores osd_scrub_sleep, so concurrency is the lever.
-        # No hour window: these disks can't finish a week's deep scrubs inside one.
-        "osd/class:hdd":
-          osd_max_scrubs: "1"
+          # Client IO is steady at all hours, so mClock, not a scrub window or a lower
+          # osd_max_scrubs, keeps scrubs out of its way: deep scrubs barely keep up
+          # with the 7-day interval as it is. high_recovery_ops is for a recovery
+          # only, and left set it put background work ahead of clients.
+          osd_mclock_profile: high_client_ops
       mon:
         # https://github.com/rook/rook/blob/0a1dd5e9e619481432cc66347a45072178ca0b48/deploy/examples/cluster.yaml#L51-L52
         count: 3
