@@ -9,4 +9,5 @@ resources:
   - scheduled-backup.yml
   - rbac.yml
   - oci-repository.yml
+  - oidc-sealed.yml
   - helm-release.yml
