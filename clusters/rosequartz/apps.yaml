@@ -483,9 +483,25 @@ spec:
   prune: true
   wait: true
   dependsOn:
-    - name: infra-sealed-secrets
     - name: infra-configs-rook-ceph-storage
     - name: infra-configs-trust-bundle
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: apps-runners
+  namespace: flux-system
+spec:
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+  path: ./apps/runners
+  interval: 10m
+  prune: true
+  wait: true
+  dependsOn:
+    - name: infra-pulumi-system
+    - name: infra-configs-external-secrets
 ---
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization

@@ -1,0 +1,72 @@
+apiVersion: pulumi.com/v1
+kind: Stack
+metadata:
+  name: runners
+  namespace: runners
+spec:
+  serviceAccountName: runners
+  projectRepo: https://gitea.thecluster.io/scm/runners.git
+  branch: main
+  shallow: true
+  stack: prod
+  gitAuth:
+    accessToken:
+      type: Secret
+      secret:
+        name: runners-pulumi
+        key: GITEA_TOKEN
+  # Gitea issues a new registration token once a runner uses the old one, so
+  # the program reruns without a commit to pick it up.
+  continueResyncOnCommitMatch: true
+  resyncFrequencySeconds: 3600
+  envRefs:
+    PULUMI_CONFIG_PASSPHRASE:
+      type: Secret
+      secret:
+        name: runners-pulumi
+        key: PULUMI_CONFIG_PASSPHRASE
+    AWS_ACCESS_KEY_ID:
+      type: Secret
+      secret:
+        name: runners-pulumi
+        key: AWS_ACCESS_KEY_ID
+    AWS_SECRET_ACCESS_KEY:
+      type: Secret
+      secret:
+        name: runners-pulumi
+        key: AWS_SECRET_ACCESS_KEY
+    GITEA_TOKEN:
+      type: Secret
+      secret:
+        name: runners-pulumi
+        key: GITEA_TOKEN
+  workspaceTemplate:
+    spec:
+      # pulumi/pulumi images ship no bun.
+      image: ghcr.io/unmango/pulumi:3.255.0-bun
+      resources:
+        limits:
+          memory: 1536Mi
+        requests:
+          cpu: 500m
+          memory: 512Mi
+      podTemplate:
+        spec:
+          initContainers:
+            - name: bootstrap
+              resources:
+                limits:
+                  memory: 64Mi
+                requests:
+                  cpu: 10m
+                  memory: 32Mi
+            - name: fetch
+              resources:
+                limits:
+                  memory: 256Mi
+                requests:
+                  cpu: 10m
+                  memory: 64Mi
+          # The CRD requires this list; naming the operator's container changes nothing.
+          containers:
+            - name: pulumi
