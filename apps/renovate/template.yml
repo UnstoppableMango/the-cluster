@@ -9,6 +9,9 @@ spec:
   # start together. Webhooks cover checkbox clicks in between.
   schedule: CRON_TZ=America/Chicago H * * * *
   parallelism: 2
+  # Each project runs without --autodiscover, where Renovate's forkProcessing
+  # default processes forks; the CronJobs autodiscovered and skipped them.
+  skipForks: true
   provider:
     name: github
   renovateConfig:

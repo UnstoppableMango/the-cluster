@@ -53,6 +53,9 @@ data:
         '!UnstoppableMango/openshift-lab',
       ],
       presetCachePersistence: true,
+      // The operator runs each repo without --autodiscover, where this
+      // default becomes enabled and onboards repos with no dependencies.
+      onboardingNoDeps: 'disabled',
       // Arguments are constrained because the command runs in a shell
       // after templating; see .github/renovate.json.
       allowedCommands: [
