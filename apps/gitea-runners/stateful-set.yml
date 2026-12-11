@@ -78,8 +78,10 @@ spec:
             - name: NIX_CONFIG
               value: |
                 experimental-features = nix-command flakes
-                substituters = https://cache.nixos.org https://nix-community.cachix.org
-                trusted-public-keys = cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY= nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs=
+                substituters = http://10.0.69.11:8080/private https://cache.nixos.org https://nix-community.cachix.org
+                trusted-public-keys = thecluster-1:OEtELBL7BfGfQv+XTcDnSklkjC+zsD46LRj5zzbdEXw= cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY= nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs=
+                # attic's private cache takes no anonymous pulls; jobs write its token here.
+                netrc-file = /data/.config/nix/netrc
                 fallback = true
                 max-jobs = 1
                 cores = 4
