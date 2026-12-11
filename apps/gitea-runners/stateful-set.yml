@@ -1,0 +1,114 @@
+# One host-mode act_runner, registered to a single repository: gitea.thecluster.io
+# lets anyone sign up, and jobs run with this pod's ServiceAccount.
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: act-runner
+  namespace: gitea-runners
+spec:
+  replicas: 1
+  serviceName: act-runner
+  selector:
+    matchLabels:
+      app: act-runner
+  template:
+    metadata:
+      labels:
+        app: act-runner
+    spec:
+      serviceAccountName: act-runner
+      hostUsers: false
+      # gaea holds attic's signing key and the builder VM.
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+              - matchExpressions:
+                  - key: kubernetes.io/hostname
+                    operator: NotIn
+                    values: [gaea]
+      initContainers:
+        # The volume hides the image's /nix, so the image's store and its database seed it
+        # once. A kubelet-made directory is not 0755, and nix refuses a world-writable
+        # ancestor of a build directory.
+        - name: seed
+          image: docker.io/nixos/nix:2.36.0@sha256:746280551ddc1c72177d1a597c05eacac86dfaa18d5d649bf86411278bcd5470
+          command: [bash, -c, '[ -e /seed/store ] || cp -a /nix/. /seed/; chmod 00755 /seed']
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              memory: 512Mi
+          volumeMounts:
+            - name: data
+              mountPath: /seed
+              subPath: nix
+      containers:
+        - name: runner
+          image: docker.io/nixos/nix:2.36.0@sha256:746280551ddc1c72177d1a597c05eacac86dfaa18d5d649bf86411278bcd5470
+          workingDir: /data
+          command:
+            - nix
+            - shell
+            - $(NIXPKGS)#gitea-actions-runner
+            # JavaScript actions such as actions/checkout.
+            - $(NIXPKGS)#nodejs
+            - --command
+            - bash
+            - -c
+            - >-
+              [ -f .runner ] || act_runner register --no-interactive
+              --instance https://gitea.thecluster.io --token "$TOKEN" --labels nix:host;
+              unset TOKEN; exec act_runner daemon
+          env:
+            - name: NIXPKGS
+              value: github:NixOS/nixpkgs/2786a2a72088ecf32aea5b3ec52099e6a7cff78f
+            - name: TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: registration-token
+                  key: token
+            # Keeps act's workdirs and the nix, Pulumi and tool caches on the volume.
+            - name: HOME
+              value: /data
+            # Go tools read every file here on top of the system bundle.
+            - name: SSL_CERT_DIR
+              value: /etc/ssl/thecluster-lan
+            - name: NIX_CONFIG
+              value: |
+                experimental-features = nix-command flakes
+                substituters = https://cache.nixos.org https://nix-community.cachix.org
+                trusted-public-keys = cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY= nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs=
+                fallback = true
+                max-jobs = 1
+                cores = 4
+          resources:
+            requests:
+              cpu: "1"
+              memory: 2Gi
+            limits:
+              memory: 8Gi
+          volumeMounts:
+            - name: data
+              mountPath: /nix
+              subPath: nix
+            - name: data
+              mountPath: /data
+              subPath: home
+            - name: thecluster-lan-ca
+              mountPath: /etc/ssl/thecluster-lan
+              readOnly: true
+      volumes:
+        - name: thecluster-lan-ca
+          configMap:
+            name: thecluster-lan-ca
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes: [ReadWriteOnce]
+        storageClassName: standard-rwo
+        resources:
+          requests:
+            storage: 150Gi
