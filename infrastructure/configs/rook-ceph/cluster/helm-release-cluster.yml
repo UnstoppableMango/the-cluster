@@ -68,6 +68,15 @@ spec:
         osd:
           bdev_enable_discard: "true"
           bdev_async_discard_threads: "1"
+          # Each HDD OSD keeps its RocksDB on the same spindle, so a busy disk
+          # stalls a BlueFS read now and then. At the default of 1, each stall
+          # raises BLUESTORE_SLOW_OP_ALERT for a day.
+          bluestore_slow_ops_warn_threshold: "10"
+        # Three concurrent scrubs saturated the 12.7-weight HDDs on gaea, which hold
+        # the most PGs. mClock ignores osd_scrub_sleep, so concurrency is the lever.
+        # No hour window: these disks can't finish a week's deep scrubs inside one.
+        "osd/class:hdd":
+          osd_max_scrubs: "1"
       mon:
         # https://github.com/rook/rook/blob/0a1dd5e9e619481432cc66347a45072178ca0b48/deploy/examples/cluster.yaml#L51-L52
         count: 3
