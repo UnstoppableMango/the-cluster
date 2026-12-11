@@ -41,10 +41,6 @@ spec:
               value: 2786a2a72088ecf32aea5b3ec52099e6a7cff78f
             - name: PORT
               value: "8080"
-            - name: NIX_CONFIG
-              value: |
-                extra-substituters = http://ncps.nix-system.svc.cluster.local:8501
-                extra-trusted-public-keys = ncps.thecluster.lan:pAJGNVSRmG7gCDSOAaiHDxLFUSdys5Pk0XvcJ5803Dw=
             # Upstream's 60s is too short for a cold nixpkgs evaluation.
             - name: NIX_TIMEOUT
               value: "300"

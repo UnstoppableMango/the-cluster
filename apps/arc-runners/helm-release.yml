@@ -60,23 +60,6 @@ spec:
               volumeMounts:
                 - name: dind-externals
                   mountPath: /home/runner/tmpDir
-            # A CSI volume comes up root:fsGroup 2775, and the setgid bit leaks into every
-            # store path. Five digits, because a four-digit chmod keeps setgid.
-            # Ordered ahead of dind, a native sidecar that later init containers wait on.
-            - name: init-nix
-              image: ghcr.io/unmango/actions-runner:2.338.2@sha256:405ea8d424026dc4f4ead3c0e1f3fc425ec7789e99dcf9dd23e4fbcdca827eaa
-              command: [sh, -c, 'chown runner:runner /nix && chmod 00755 /nix']
-              securityContext:
-                runAsUser: 0
-              resources:
-                requests:
-                  cpu: 10m
-                  memory: 32Mi
-                limits:
-                  memory: 64Mi
-              volumeMounts:
-                - name: nix
-                  mountPath: /nix
             - name: dind
               image: docker:29.10.0-dind@sha256:4bbc7223f81db790097c6dea42fb93e05b8fead4f0431fbe6ccaba6e8473201c
               args:
@@ -134,10 +117,6 @@ spec:
               image: ghcr.io/unmango/actions-runner:2.338.2@sha256:405ea8d424026dc4f4ead3c0e1f3fc425ec7789e99dcf9dd23e4fbcdca827eaa
               command: [/home/runner/run.sh]
               env:
-                - name: NIX_CONFIG
-                  value: |
-                    extra-substituters = http://ncps.nix-system.svc.cluster.local:8501
-                    extra-trusted-public-keys = ncps.thecluster.lan:pAJGNVSRmG7gCDSOAaiHDxLFUSdys5Pk0XvcJ5803Dw=
                 - name: DOCKER_HOST
                   value: unix:///var/run/docker.sock
                 - name: RUNNER_WAIT_FOR_DOCKER_IN_SECONDS
@@ -159,10 +138,6 @@ spec:
                   mountPath: /home/runner/_work
                 - name: dind-sock
                   mountPath: /var/run
-                # On the overlayfs layer nix fails to remove build directories:
-                #   error: cannot unlink ".../project/.git": Directory not empty
-                - name: nix
-                  mountPath: /nix
           volumes:
             - name: docker
               emptyDir: {}
@@ -182,17 +157,6 @@ spec:
                     resources:
                       requests:
                         storage: 5Gi
-            # Not an emptyDir: kubelet makes those 0777, and nix refuses a world-writable
-            # ancestor of a build directory.
-            - name: nix
-              ephemeral:
-                volumeClaimTemplate:
-                  spec:
-                    accessModes: [ReadWriteOnce]
-                    storageClassName: standard-rwo
-                    resources:
-                      requests:
-                        storage: 20Gi
       listenerTemplate:
         spec:
           containers:
@@ -206,132 +170,12 @@ spec:
                   memory: 16Mi
 
     scaleSets:
-    - name: dotfiles
-      githubConfigUrl: https://github.com/UnstoppableMango/dotfiles
-      minRunners: 1
-      # Full Home Manager closures overflow the default store size.
-      maxRunners: 2
-      nixStorageSize: 50Gi
-
-    - name: the-cluster
-      githubConfigUrl: https://github.com/UnstoppableMango/the-cluster
-      minRunners: 4
-
-    - name: ux
-      githubConfigUrl: https://github.com/UnstoppableMango/ux
-      minRunners: 1
-
     # UnstoppableMango/iam runs its pulumi job here so the Keycloak provider
     # reaches keycloak-http.keycloak.svc directly. auth.thecluster.io is behind
     # Cloudflare and Anubis, which challenge GitHub-hosted runners.
     - name: iam
       githubConfigUrl: https://github.com/UnstoppableMango/iam
 
-    - name: thecluster.lan
-      githubConfigUrl: https://github.com/UnstoppableMango/thecluster.lan
-
-    - name: thecluster.io
-      githubConfigUrl: https://github.com/UnstoppableMango/thecluster.io
-
-    - name: lang
-      githubConfigUrl: https://github.com/UnstoppableMango/lang
-
-    - name: xmage-docker
-      githubConfigUrl: https://github.com/UnstoppableMango/xmage-docker
-
-    - name: nixos
-      githubConfigUrl: https://github.com/UnstoppableMango/nixos
-      minRunners: 1
-      # A full NixOS system closure does not fit the default store size.
-      nixStorageSize: 75Gi
-
-    - name: nix
-      githubConfigUrl: https://github.com/UnstoppableMango/nix
-      minRunners: 1
-
-    - name: openapi2go
-      githubConfigUrl: https://github.com/UnstoppableMango/openapi2go
-
-    - name: a2b
-      githubConfigUrl: https://github.com/UnstoppableMango/a2b
-
-    - name: unstoppablemango.io
-      githubConfigUrl: https://github.com/UnstoppableMango/unstoppablemango.io
-
-    - name: github
-      githubConfigUrl: https://github.com/UnstoppableMango/github
-
-    - name: resume
-      githubConfigUrl: https://github.com/UnstoppableMango/resume
-
-    - name: renovate-config
-      githubConfigUrl: https://github.com/UnstoppableMango/renovate-config
-
-    - name: minecraft-manager
-      githubConfigUrl: https://github.com/UnstoppableMango/minecraft-manager
-
-    - name: wireguard-cni
-      githubConfigUrl: https://github.com/UnstoppableMango/wireguard-cni
-
-    - name: fenced
-      githubConfigUrl: https://github.com/UnstoppableMango/fenced
-
-    - name: pia-manual-connections
-      githubConfigUrl: https://github.com/UnstoppableMango/pia-manual-connections
-
-    - name: x12
-      githubConfigUrl: https://github.com/UnstoppableMango/x12
-
-    - name: audio
-      githubConfigUrl: https://github.com/UnstoppableMango/audio
-
-    - name: multi-downloader-nx-docker
-      githubConfigUrl: https://github.com/UnstoppableMango/multi-downloader-nx-docker
-
-    - name: slacker-bot
-      githubConfigUrl: https://github.com/UnstoppableMango/slacker-bot
-
-    - name: devcontainers
-      githubConfigUrl: https://github.com/UnstoppableMango/devcontainers
-
     - name: johnston-dems-mailer
       githubConfigUrl: https://github.com/UnstoppableMango/johnston-dems-mailer
       minRunners: 3 # API, App, CLI
-
-    - name: tdl
-      githubConfigUrl: https://github.com/UnstoppableMango/tdl
-      # Stacked PRs rebase together and queue a run per branch.
-      maxRunners: 12
-
-    - name: plex-operator
-      githubConfigUrl: https://github.com/UnstoppableMango/plex-operator
-
-    - name: advent-of-code
-      githubConfigUrl: https://github.com/UnstoppableMango/advent-of-code
-
-    - name: fp-cs
-      githubConfigUrl: https://github.com/UnstoppableMango/fp-cs
-
-    - name: ocaml-go
-      githubConfigUrl: https://github.com/UnstoppableMango/ocaml-go
-
-    - name: erik
-      githubConfigUrl: https://github.com/UnstoppableMango/erik
-
-    - name: sql2csharp
-      githubConfigUrl: https://github.com/UnstoppableMango/sql2csharp
-
-    - name: terraform2crd
-      githubConfigUrl: https://github.com/UnstoppableMango/terraform2crd
-
-    - name: wireguard-operator
-      githubConfigUrl: https://github.com/UnstoppableMango/wireguard-operator
-
-    - name: pulumi-kubernetes-the-hard-way
-      githubConfigUrl: https://github.com/UnstoppableMango/pulumi-kubernetes-the-hard-way
-
-    - name: blocky-controller
-      githubConfigUrl: https://github.com/UnstoppableMango/blocky-controller
-
-    - name: ihfs
-      githubConfigUrl: https://github.com/UnstoppableMango/ihfs

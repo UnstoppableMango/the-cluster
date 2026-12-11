@@ -51,23 +51,6 @@ spec:
           volumeMounts:
             - name: dind-externals
               mountPath: /home/runner/tmpDir
-        # A CSI volume comes up root:fsGroup 2775, and the setgid bit leaks into every
-        # store path. Five digits, because a four-digit chmod keeps setgid.
-        # Ordered ahead of dind, a native sidecar that later init containers wait on.
-        - name: init-nix
-          image: ghcr.io/unmango/actions-runner:2.338.2@sha256:405ea8d424026dc4f4ead3c0e1f3fc425ec7789e99dcf9dd23e4fbcdca827eaa
-          command: [sh, -c, 'chown runner:runner /nix && chmod 00755 /nix']
-          securityContext:
-            runAsUser: 0
-          resources:
-            requests:
-              cpu: 10m
-              memory: 32Mi
-            limits:
-              memory: 64Mi
-          volumeMounts:
-            - name: nix
-              mountPath: /nix
         - name: dind
           image: docker:29.10.0-dind@sha256:4bbc7223f81db790097c6dea42fb93e05b8fead4f0431fbe6ccaba6e8473201c
           args:
@@ -134,10 +117,6 @@ spec:
             # actions/setup-dotnet defaults to /usr/share/dotnet, which the runner cannot write.
             - name: DOTNET_INSTALL_DIR
               value: /home/runner/.dotnet
-            - name: NIX_CONFIG
-              value: |
-                extra-substituters = http://ncps.nix-system.svc.cluster.local:8501
-                extra-trusted-public-keys = ncps.thecluster.lan:pAJGNVSRmG7gCDSOAaiHDxLFUSdys5Pk0XvcJ5803Dw=
           # An idle runner uses ~1m CPU and ~60Mi. Requests do not cap runners per node.
           resources:
             requests:
@@ -151,10 +130,6 @@ spec:
               mountPath: /home/runner/_work
             - name: dind-sock
               mountPath: /var/run
-            # On the overlayfs layer nix fails to remove build directories:
-            #   error: cannot unlink ".../project/.git": Directory not empty
-            - name: nix
-              mountPath: /nix
         volumes:
         - name: work
           emptyDir: {}
@@ -167,14 +142,3 @@ spec:
         - name: thecluster-lan-ca
           configMap:
             name: thecluster-lan-ca
-        # Not an emptyDir: kubelet makes those 0777, and nix refuses a world-writable
-        # ancestor of a build directory.
-        - name: nix
-          ephemeral:
-            volumeClaimTemplate:
-              spec:
-                accessModes: [ReadWriteOnce]
-                storageClassName: standard-rwo
-                resources:
-                  requests:
-                    storage: 20Gi

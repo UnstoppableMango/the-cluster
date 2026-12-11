@@ -46,7 +46,7 @@ These features apply only to images created after the class gained them.
 
 ### Scratch
 
-`scratch-rwo` is for volumes a workload throws away anyway, such as CI runner work and nix volumes.
+`scratch-rwo` is for volumes a workload throws away anyway, such as CI runner work volumes.
 Its pool sits on SSDs that are past their rated endurance or have no DRAM cache, each listed with `crushDeviceClass: scratch`, and they run until they fail.
 Only the `scratch` pool selects that device class, so a slow or dying drive slows no other tier.
 

@@ -22,39 +22,13 @@ defaults:
     spec:
       securityContext:
         fsGroup: 1001
-      initContainers:
-        # A CSI volume comes up root:fsGroup 2775, and the setgid bit leaks into every
-        # store path. Five digits, because a four-digit chmod keeps setgid.
-        - name: init-nix
-          image: ghcr.io/unmango/actions-runner:2.338.2@sha256:405ea8d424026dc4f4ead3c0e1f3fc425ec7789e99dcf9dd23e4fbcdca827eaa
-          command: [sh, -c, 'chown runner:runner /nix && chmod 00755 /nix']
-          securityContext:
-            runAsUser: 0
-          resources:
-            requests:
-              cpu: 10m
-              memory: 32Mi
-            limits:
-              memory: 64Mi
-          volumeMounts:
-            - name: nix
-              mountPath: /nix
       containers:
         - name: runner
           image: ghcr.io/unmango/actions-runner:2.338.2@sha256:405ea8d424026dc4f4ead3c0e1f3fc425ec7789e99dcf9dd23e4fbcdca827eaa
           command: [/home/runner/run.sh]
-          env:
-            - name: NIX_CONFIG
-              value: |
-                extra-substituters = http://ncps.nix-system.svc.cluster.local:8501
-                extra-trusted-public-keys = ncps.thecluster.lan:pAJGNVSRmG7gCDSOAaiHDxLFUSdys5Pk0XvcJ5803Dw=
           volumeMounts:
             - name: work
               mountPath: /home/runner/_work
-            # On the overlayfs layer nix fails to remove build directories:
-            #   error: cannot unlink ".../project/.git": Directory not empty
-            - name: nix
-              mountPath: /nix
       volumes:
         # Without a volume, _work lands on the node's root disk unbounded. Upstream adds
         # one only under containerMode dind or kubernetes.
@@ -67,25 +41,11 @@ defaults:
                 resources:
                   requests:
                     storage: 5Gi
-        # Not an emptyDir: kubelet makes those 0777, and nix refuses a world-writable
-        # ancestor of a build directory.
-        - name: nix
-          ephemeral:
-            volumeClaimTemplate:
-              spec:
-                accessModes: [ReadWriteOnce]
-                storageClassName: standard-rwo
-                resources:
-                  requests:
-                    storage: 20Gi
 
 # One entry per scale set, merged over defaults (entry wins).
 # Required: name, githubConfigUrl.
 # Optional: helmReleaseName (defaults to name), namespace (defaults to arc-<name>,
-# dots and underscores replaced with dashes), nixStorageSize, and any
-# gha-runner-scale-set value.
-#
-# nixStorageSize sizes the nix volume without restating the volumes list.
+# dots and underscores replaced with dashes), and any gha-runner-scale-set value.
 #
 # mergeOverwrite replaces lists wholesale. An entry that supplies
 # template.spec.containers, volumes or initContainers drops the defaults in that
@@ -95,15 +55,15 @@ defaults:
 # containers, leaving them unsized. Spell dind out under template.spec instead,
 # as apps/arc-runners/helm-release.yml does.
 scaleSets: []
-# - name: dotfiles
-#   githubConfigUrl: https://github.com/UnstoppableMango/dotfiles
+# - name: iam
+#   githubConfigUrl: https://github.com/UnstoppableMango/iam
 #
-# - name: the-cluster
-#   githubConfigUrl: https://github.com/UnstoppableMango/the-cluster
-#   minRunners: 1
+# - name: johnston-dems-mailer
+#   githubConfigUrl: https://github.com/UnstoppableMango/johnston-dems-mailer
+#   minRunners: 3
 #
-# - name: ux
-#   githubConfigUrl: https://github.com/UnstoppableMango/ux
+# - name: example
+#   githubConfigUrl: https://github.com/UnstoppableMango/example
 #   template:
 #     spec:
 #       securityContext:
