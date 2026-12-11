@@ -18,7 +18,37 @@ spec:
       registry: ghcr.io
       repository: mogenius/renovate-operator
       tag: 7.0.0@sha256:27e71ee7f6891d00893859df8898e1e97dec7b804f55a4c1800a153b453cee9d
-    # The UI has no auth, so every visitor is an admin. Use kubectl port-forward.
+    config:
+      logStorage:
+        mode: valkey
+    # The Redis apps/renovate already runs: sessions, the Renovate cache
+    # forwarded to jobs, and each project's last log, in databases 0 to 2.
+    externalKeyValueStore:
+      host: redis.renovate.svc.cluster.local
+    # The UI, on the LAN only.
+    route:
+      enabled: true
+      parentRefs:
+        - name: nginx
+          namespace: nginx-gateway
+      hostnames:
+        - renovate.thecluster.lan
+    # A public PKCE client in UnstoppableMango/iam. Its gate admits only
+    # renovate-admins, who are the operator's admins.
+    auth:
+      oidc:
+        enabled: true
+        issuerUrl: https://auth.thecluster.io/realms/thecluster
+        clientId: renovate-operator
+        # TLS terminates at the Gateway.
+        redirectScheme: https
+    authorization:
+      defaults:
+        adminGroups:
+          - renovate-admins
+    # Only /webhook/v1/github is public, through httproute.yml.
+    webhook:
+      enabled: true
     policy:
       enabled: true
     # No CPU limit: the controller holds a leader lease.

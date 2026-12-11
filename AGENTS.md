@@ -26,7 +26,7 @@ Run it before pushing manifest changes.
 
 ```sh
 make reconcile      # flux reconcile source git flux-system
-make renovate       # trigger a renovate cronjob manually; RENOVATE_RELEASE selects the account
+make renovate       # run renovate now on every repo of one account; RENOVATE_JOB selects it
 ```
 
 ## Architecture

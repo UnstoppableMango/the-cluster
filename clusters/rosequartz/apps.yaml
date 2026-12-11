@@ -92,6 +92,7 @@ spec:
   wait: true
   dependsOn:
     - name: infra-sealed-secrets
+    - name: infra-renovate-operator
 ---
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization

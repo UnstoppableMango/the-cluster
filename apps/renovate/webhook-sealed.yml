@@ -1,0 +1,15 @@
+---
+apiVersion: bitnami.com/v1alpha1
+kind: SealedSecret
+metadata:
+  name: renovate-webhook
+  namespace: renovate
+spec:
+  encryptedData:
+    secret: AgDg4Mecm02Ecbm11TlAeo5fLYz+XdUOLse9yhx4vPBEwSsOxsqTB7TIaVmm2DP8IsShxyctwouGDd+p4hAIEsxlr36aJ06u1JQJCokywlRU2QqcZFWUJec7Ge4YsM/eGiSUkKHhNV/xUBaF8BM0r510AXTBDFuZMDJpWPShcqMbs7P0hiBufcI6lU4e+AL7YCH3YoswCSgJVX09hHpI55kAYfxHxsHhB1M798UV3kh1A8U8Z0GtskJn+YFWUBmHH32VBQkivx/qzeUAn9+J9PwuZ9Mbdik5/fJNeVpRUKMTf+EVHcI2F0uBCP/2aGWrg/ndMzRPXcLHTgGmkg+zyeh7Ce3z7PQwqlmfiV396jA3jwiU7yDsT5OAQci6M12079rkkph2IhgRl1HTRL00vkzXPC598HXMYwACUEvQDOGPDwDxJyuNImzo7Dey3pc050y2Uuwdc6NEuyZ1eQUG/mzaSjvt99d+xg/fdalMx25Zq2EXKRw7rqOsppWdtpthJdcwSbmuxU0Fz/psbxDNcVynSF+KM6BKa14VG5EuYWG5gFLv/x14q9gPKie78yEV+NQe7Wp4KTzbGVvd6obVLhcxNr7pLr8TA5I1JXSkPjWnEO45VmD1jxo7bTUAHgW3lmd31CHJ21C9fdUVQe8A6JRrNZ00SghD9tGo0JgUrfMvVzLNmuMSkxK/1YoTsd+E1tZjHGts3GFPRu69LHY3HWwKoCG40Lu/C2gEVvcYtjCunHax3mj23xAvIW2th0l4gfhQ6goSMbgKBMeA5QWS7T5V
+  template:
+    metadata:
+      labels:
+        renovate-operator.mogenius.com/allow-ref: "true"
+      name: renovate-webhook
+      namespace: renovate

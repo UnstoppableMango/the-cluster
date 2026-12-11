@@ -96,7 +96,7 @@
 			"groupName": "cloudflared"
 		},
 		{
-			"description": "The nix regex manager bumps a fetchurl URL but not its hash. The stale hash passes CI wherever the old asset is cached, so recompute it here. The command must match allowedCommands in apps/renovate/helm-release-unstoppablemango.yml.",
+			"description": "The nix regex manager bumps a fetchurl URL but not its hash. The stale hash passes CI wherever the old asset is cached, so recompute it here. The command must match allowedCommands in apps/renovate/config.yml.",
 			"matchManagers": [
 				"custom.regex"
 			],
@@ -114,7 +114,7 @@
 			}
 		},
 		{
-			"description": "nix/crds.nix downloads some HelmRelease charts as fixed-output derivations, reading the version from the HelmRelease but carrying the chartHash itself, so recompute it here. The script skips a chart crds.nix does not download. The command must match allowedCommands in apps/renovate/helm-release-unstoppablemango.yml.",
+			"description": "nix/crds.nix downloads some HelmRelease charts as fixed-output derivations, reading the version from the HelmRelease but carrying the chartHash itself, so recompute it here. The script skips a chart crds.nix does not download. The command must match allowedCommands in apps/renovate/config.yml.",
 			"matchManagers": [
 				"flux"
 			],
@@ -225,8 +225,7 @@
 		},
 		{
 			"matchPackageNames": [
-				"ghcr.io/renovatebot/renovate",
-				"renovate"
+				"ghcr.io/renovatebot/renovate"
 			],
 			"groupName": "renovate"
 		},
