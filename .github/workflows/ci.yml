@@ -12,7 +12,7 @@ permissions:
 jobs:
   # Hercules CI builds Linux; the hosted jobs and the gate come from unmango/ci.
   nix:
-    uses: unmango/ci/.github/workflows/nix-ci.yml@30ae545a17dc3cd88663c8d0aa92ae374b62779c
+    uses: unmango/ci/.github/workflows/nix-ci.yml@755d205a856dd8a1a0b43c818a9e2b7ca21cd23f
     permissions:
       checks: read
       contents: read
