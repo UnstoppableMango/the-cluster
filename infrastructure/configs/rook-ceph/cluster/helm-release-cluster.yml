@@ -112,6 +112,9 @@ spec:
         nodes:
           # The sdX names on these hosts change across reboots.
           # gaea excludes WDC WD120EDBZ 5QG6HVLF, a zfs_member.
+          # It also leaves out its four 1 TB disks: a single shard of a large EC
+          # pool PG fills a quarter of one, so they ran full while the hdd class
+          # sat at 65%, and the fullest OSD caps MAX AVAIL for every hdd pool.
           - name: gaea
             devices:
               - name: /dev/disk/by-id/ata-WDC_WD140EDGZ-11B1PA0_9MJ3HJZU-part1
@@ -125,13 +128,9 @@ spec:
               - name: /dev/disk/by-id/ata-WDC_WD120EDBZ-11B1HA0_5QG649DB-part1
               - name: /dev/disk/by-id/ata-WDC_WD120EDBZ-11B1HA0_5QG6MW2F-part1
               - name: /dev/disk/by-id/ata-WDC_WD140EDGZ-11B1PA0_9LK4R8PG-part1
-              - name: /dev/disk/by-id/ata-ST1000NM0033-9ZM173_Z1W42MHB-part1
-              - name: /dev/disk/by-id/ata-ST1000NM0033-9ZM173_Z1W42K98-part1
               - name: /dev/disk/by-id/ata-WDC_WD140EDGZ-11B1PA0_9LK4P5UG-part1
               - name: /dev/disk/by-id/ata-WDC_WD6002FFWX-68TZ4N0_K1JXV0SD-part1
               - name: /dev/disk/by-id/ata-WDC_WD8001FFWX-68J1UN0_R6GYNKEY-part1
-              - name: /dev/disk/by-id/ata-WDC_WD10EZEX-08WN4A0_WD-WCC6Y5RH37JH-part1
-              - name: /dev/disk/by-id/ata-WDC_WD10EZEX-08WN4A0_WD-WCC6Y7ZAP2TP-part1
           # zeus excludes its boot disk, a Samsung SSD 850 EVO.
           - name: zeus
             devices:
