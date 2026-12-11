@@ -7,14 +7,14 @@ NIX_FLAGS ?= --extra-experimental-features pipe-operators
 FLUX_SOURCE ?= flux-system
 PKI_STACK   ?= UnstoppableMango/pki/prod
 
-# The renovate chart names each CronJob after its release, one per GitHub account.
-RENOVATE_RELEASE ?= unstoppablemango-renovate
+# The installation set names each RenovateJob thecluster-<account>.
+RENOVATE_JOB ?= thecluster-unstoppablemango
 
 reconcile:
 	flux reconcile source git ${FLUX_SOURCE}
 
 renovate:
-	kubectl create job manual-$$(date +%s) --namespace renovate --from=cronjob/$(RENOVATE_RELEASE)
+	kubectl annotate renovatejob $(RENOVATE_JOB) --namespace renovate renovate-operator.mogenius.com/schedule-all=true
 
 format fmt:
 	nix $(NIX_FLAGS) fmt

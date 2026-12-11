@@ -1,0 +1,23 @@
+# One RenovateJob per installation of the thecluster App, named
+# thecluster-<account>.
+apiVersion: renovate-operator.mogenius.com/v1alpha1
+kind: GitHubAppInstallationSet
+metadata:
+  name: thecluster
+  namespace: renovate
+spec:
+  app:
+    secretName: thecluster-app
+    appIdSecretKey: app-id
+    pemSecretKey: key.pem
+  templateRef:
+    name: renovate
+  installations:
+    include:
+      - unmango
+      - UnstoppableMango
+  webhook:
+    enabled: true
+    secretRef:
+      name: renovate-webhook
+      key: secret
