@@ -5,3 +5,5 @@ resources:
   - runtime-class.yml
   - helm-repository.yml
   - helm-release.yml
+  - oci-repository.yml
+  - gpu-exporter.yml

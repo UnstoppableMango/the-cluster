@@ -85,6 +85,9 @@ spec:
   interval: 10m
   prune: true
   wait: true
+  dependsOn:
+    # The exporter's ServiceMonitor.
+    - name: infra-monitoring-crds
 ---
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
