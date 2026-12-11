@@ -125,7 +125,7 @@ Copy it from any namespace that still has it.
 The fanout writes the same credentials into every scale-set namespace, so a healthy sibling is as good as the sealed source, and nothing is written to disk in plaintext:
 
 ```sh
-kubectl get secret thecluster-bot -n arc-the-cluster -o yaml |
+kubectl get secret thecluster-bot -n arc-iam -o yaml |
   yq 'del(.metadata.namespace, .metadata.ownerReferences, .metadata.creationTimestamp,
           .metadata.resourceVersion, .metadata.uid)' |
   kubectl apply -n arc-thecluster-lan -f -
