@@ -1,4 +1,4 @@
-# One host-mode act_runner, registered to a single repository: gitea.thecluster.io
+# One host-mode Gitea Actions runner, registered to a single repository: gitea.thecluster.io
 # lets anyone sign up, and jobs run with this pod's ServiceAccount.
 apiVersion: apps/v1
 kind: StatefulSet
@@ -58,9 +58,9 @@ spec:
             - bash
             - -c
             - >-
-              [ -f .runner ] || act_runner register --no-interactive
+              [ -f .runner ] || gitea-runner register --no-interactive
               --instance https://gitea.thecluster.io --token "$TOKEN" --labels nix:host;
-              unset TOKEN; exec act_runner daemon
+              unset TOKEN; exec gitea-runner daemon
           env:
             - name: NIXPKGS
               value: github:NixOS/nixpkgs/a349d4b3ce421fa2a68b233bf13609665ebf0884
