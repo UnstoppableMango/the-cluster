@@ -19,5 +19,6 @@ spec:
             type: Exact
             value: /webhook/v1/github
       backendRefs:
-        - name: renovate-operator
+        # The chart names its Service <release>-<chart>, with no dedup.
+        - name: renovate-operator-renovate-operator
           port: 8082
