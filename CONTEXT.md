@@ -86,3 +86,16 @@ _Avoid_: publisher (CI publishes to ghcr.io, not to the registry)
 **Registry credential**:
 A login scoped to one registry project, issued only because someone declared a request for it, and written by the registry's producer into the secret store.
 _Avoid_: robot account (Harbor's mechanism for it), pull secret, token
+
+### Workloads
+
+**Interactive workload**:
+A workload someone in the household is waiting on while it runs, such as Plex, Nextcloud or a game server; it must get the CPU and memory it needs the moment it needs them.
+_Avoid_: critical, high priority
+
+**Batch workload**:
+A workload nobody waits on while it runs, such as a CI runner, a backup or Renovate; it may take longer when the cluster is busy.
+_Avoid_: background job, low priority
+
+**Noisy neighbour**:
+A workload that slows another on the same node by taking more than its share of CPU, memory or disk.
