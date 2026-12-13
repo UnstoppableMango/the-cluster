@@ -19,10 +19,22 @@
     {
       inherit packages;
 
-      checks.validate-flux = pkgs.runCommand "validate-flux-check" { } ''
-        ${packages.validate-flux}/bin/validate-flux --dir ${../.}
-        touch $out
-      '';
+      checks.validate-flux =
+        let
+          # The trees Flux applies, so a docs or hack/ change reuses the result.
+          src = lib.fileset.toSource {
+            root = ../.;
+            fileset = lib.fileset.unions [
+              ../apps
+              ../clusters
+              ../infrastructure
+            ];
+          };
+        in
+        pkgs.runCommand "validate-flux-check" { } ''
+          ${packages.validate-flux}/bin/validate-flux --dir ${src}
+          touch $out
+        '';
 
       checks.hack-scripts =
         let
