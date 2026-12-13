@@ -59,6 +59,12 @@ spec:
         prometheusEndpoint: http://kube-prometheus-stack-prometheus.monitoring.svc:9090
         prometheusEndpointSSLVerify: false
       cephConfig:
+        # The pod network is Ceph's public network, and flannel's bridge
+        # masquerades pod traffic that crosses nodes. With no public_network, a
+        # daemon such as an MDS advertises the address the first mon saw, often
+        # its node's flannel.1 address, and clients can't reach it.
+        global:
+          public_network: 10.1.0.0/16
         mgr:
           # Rook has no dashboard field for this; it is
           # `ceph dashboard set-alertmanager-api-host`.
