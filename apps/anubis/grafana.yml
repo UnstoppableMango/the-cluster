@@ -26,7 +26,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: anubis
-          image: ghcr.io/techarohq/anubis:v1.28.2
+          image: ghcr.io/techarohq/anubis:v1.29.0
           envFrom:
             - configMapRef:
                 name: anubis
