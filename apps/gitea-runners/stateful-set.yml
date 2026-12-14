@@ -18,7 +18,8 @@ spec:
     spec:
       serviceAccountName: act-runner
       hostUsers: false
-      # gaea holds attic's signing key and the builder VM.
+      # gaea holds attic's signing key and the builder VM. pollux, castor and zeus are
+      # Sandy Bridge, without the AVX2 some prebuilt npm binaries in builds need.
       affinity:
         nodeAffinity:
           requiredDuringSchedulingIgnoredDuringExecution:
@@ -26,7 +27,7 @@ spec:
               - matchExpressions:
                   - key: kubernetes.io/hostname
                     operator: NotIn
-                    values: [gaea]
+                    values: [gaea, pollux, castor, zeus]
       initContainers:
         # The volume hides the image's /nix, so the image's store and its database seed it
         # once. A kubelet-made directory is not 0755, and nix refuses a world-writable
