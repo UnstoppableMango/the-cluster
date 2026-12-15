@@ -1,0 +1,52 @@
+# Prometheus has no per-series retention, so a second instance keeps only the
+# recorded *_1d and *increase1h series, federated from the main one, for 90 days.
+# It reads no rules and selects only the ScrapeConfig below; the main instance
+# selects ScrapeConfigs labelled release=kube-prometheus-stack, so it ignores this one.
+apiVersion: monitoring.coreos.com/v1
+kind: Prometheus
+metadata:
+  name: longterm
+spec:
+  replicas: 1
+  retention: 90d
+  serviceAccountName: kube-prometheus-stack-prometheus
+  scrapeConfigSelector:
+    matchLabels:
+      thecluster.io/prometheus: longterm
+  securityContext:
+    runAsGroup: 2000
+    runAsNonRoot: true
+    runAsUser: 1000
+    fsGroup: 2000
+    seccompProfile:
+      type: RuntimeDefault
+  resources:
+    requests:
+      cpu: 25m
+      memory: 128Mi
+    limits:
+      memory: 512Mi
+  storage:
+    volumeClaimTemplate:
+      spec:
+        storageClassName: standard-rwo
+        resources:
+          requests:
+            storage: 5Gi
+---
+apiVersion: monitoring.coreos.com/v1alpha1
+kind: ScrapeConfig
+metadata:
+  name: longterm-federate
+  labels:
+    thecluster.io/prometheus: longterm
+spec:
+  metricsPath: /federate
+  params:
+    match[]:
+      - '{__name__=~"namespace_workload_container:.+:(quantile95_1d|max_1d|increase1h)"}'
+  honorLabels: true
+  scrapeInterval: 1m
+  staticConfigs:
+    - targets:
+        - kube-prometheus-stack-prometheus.monitoring.svc:9090

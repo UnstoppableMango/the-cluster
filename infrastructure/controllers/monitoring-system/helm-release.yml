@@ -53,6 +53,14 @@ spec:
           # Anyone in neither group is refused.
           role_attribute_path: "contains(groups[*], 'grafana-admins') && 'Admin' || contains(groups[*], 'grafana-viewers') && 'Viewer'"
           role_attribute_strict: true
+      # The 90-day instance in infrastructure/configs/monitoring-system, reached
+      # through the operator's governing Service.
+      additionalDataSources:
+        - name: Prometheus 90d
+          uid: prometheus-longterm
+          type: prometheus
+          access: proxy
+          url: http://prometheus-longterm-0.prometheus-operated.monitoring.svc:9090
       envValueFrom:
         GF_AUTH_GENERIC_OAUTH_CLIENT_SECRET:
           secretKeyRef:
