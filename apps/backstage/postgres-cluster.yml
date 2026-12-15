@@ -16,7 +16,7 @@ spec:
       backup.thecluster.io/backblaze: 'true'
   resources:
     requests:
-      cpu: 50m
+      cpu: 150m
       memory: 128Mi
     limits:
       memory: 512Mi

@@ -5,6 +5,12 @@ metadata:
   namespace: bitwarden
 spec:
   instances: 1
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+    limits:
+      memory: 256Mi
   certificates:
     serverCASecret: postgres-pki-ca
     serverTLSSecret: postgres-server-cert

@@ -15,5 +15,11 @@ data:
             ]
           }
         }
-      ]
+      ],
+      "podResources": {
+        "cpuRequest": "100m",
+        "cpuLimit": "2",
+        "memoryRequest": "128Mi",
+        "memoryLimit": "4Gi"
+      }
     }

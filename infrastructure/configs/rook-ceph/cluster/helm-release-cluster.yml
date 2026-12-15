@@ -95,22 +95,70 @@ spec:
           - name: rook
             enabled: true
       removeOSDsIfOutAndSafeToRemove: true
-      # The log collector is an idle logrotate loop, and the chart default reserves
-      # about four cores and 3Gi across every ceph pod.
-      # The mgr's working set already reaches the chart's memory limit, and the
-      # cgroup OOM-kills it around midnight UTC most days.
+      # An osd-<class> key overrides a node's resources, so only single-node
+      # classes get one.
       resources:
         mgr:
           requests:
-            cpu: 500m
+            cpu: 1100m
+            memory: 2560Mi
+          limits:
+            memory: 6Gi
+        mon:
+          requests:
+            cpu: 50m
             memory: 1Gi
           limits:
-            memory: 3Gi
+            memory: 2Gi
+        # Ceph sets osd_memory_target to an OSD's memory request, capped at 0.8 of
+        # its limit, above anything in the config database.
+        osd:
+          requests:
+            cpu: 350m
+            memory: 3328Mi
+          limits:
+            memory: 8Gi
+        osd-ssd:
+          requests:
+            cpu: 50m
+            memory: 3328Mi
+          limits:
+            memory: 6Gi
+        osd-nvme:
+          requests:
+            cpu: 30m
+            memory: 2560Mi
+          limits:
+            memory: 5Gi
+        # Rook's chart puts the first prepare of a 15Ti disk at up to 1200Mi.
+        prepareosd:
+          requests:
+            cpu: 150m
+            memory: 32Mi
+          limits:
+            cpu: "1"
+            memory: 1200Mi
+        crashcollector:
+          requests:
+            cpu: 10m
+            memory: 32Mi
+          limits:
+            cpu: 100m
+            memory: 64Mi
+        # One key covers every node, and most exporters idle near 1m.
+        exporter:
+          requests:
+            cpu: 10m
+            memory: 32Mi
+          limits:
+            cpu: "1"
+            memory: 64Mi
         logcollector:
           requests:
             cpu: 10m
             memory: 32Mi
           limits:
+            cpu: 100m
             memory: 128Mi
       storage:
         useAllDevices: false
@@ -162,17 +210,17 @@ spec:
           # nvme/sata gap is well under the protocol overhead, so they join the ssd pool.
           # Rook never reclasses an existing OSD; use `ceph osd crush set-device-class`.
           #
-          # The 4Gi default osd request leaves the third of apollo's eight OSDs
-          # unschedulable on its 31.2 GiB. osd_memory_target must stay under the limit:
-          #   ceph config set osd/host:apollo osd_memory_target 2147483648
+          # The default osd request leaves the third of apollo's eight OSDs
+          # unschedulable on its 31.2 GiB.
           # Needs UnstoppableMango/nixos#377, which drops apollo's CI role.
+          # Keep the memory request in sync with osd-nvme.
           - name: apollo
             resources:
               requests:
-                cpu: "1"
-                memory: 3Gi
+                cpu: 150m
+                memory: 2560Mi
               limits:
-                memory: 3Gi
+                memory: 6Gi
             devices:
               - name: /dev/disk/by-id/nvme-Samsung_SSD_960_EVO_500GB_S3X4NB0K324732Y
                 config:
@@ -185,3 +233,6 @@ spec:
         enabled: false
     toolbox:
       enabled: true
+      resources:
+        requests:
+          cpu: 50m

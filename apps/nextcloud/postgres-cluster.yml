@@ -15,10 +15,10 @@ spec:
   # No CPU limit: throttling the primary stalls every request.
   resources:
     requests:
-      cpu: 100m
+      cpu: 50m
       memory: 256Mi
     limits:
-      memory: 1Gi
+      memory: 384Mi
   storage:
     storageClass: fast-rwo
     size: 10Gi

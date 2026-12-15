@@ -28,7 +28,7 @@ spec:
     # The MDS grows with its cached working set.
     resources:
       requests:
-        cpu: 100m
+        cpu: 50m
         memory: 512Mi
       limits:
         memory: 2Gi
@@ -100,7 +100,7 @@ spec:
     activeStandby: true
     resources:
       requests:
-        cpu: 100m
+        cpu: 50m
         memory: 512Mi
       limits:
         memory: 2Gi
