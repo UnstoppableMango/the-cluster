@@ -33,8 +33,7 @@ spec:
           cpu: "8"
           memory: 10Gi
         requests:
-          # Room for concurrent transcodes beside CI. The GPU encodes; audio, muxing and
-          # subtitle burn-in stay on the CPU, which pinned all 8 cores before the GPU move.
+          # Concurrent transcodes beside CI: audio, muxing and subtitle burn-in stay on the CPU.
           cpu: "2"
           memory: 5Gi
     image:

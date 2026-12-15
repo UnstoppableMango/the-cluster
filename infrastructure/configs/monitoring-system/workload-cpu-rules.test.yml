@@ -50,6 +50,12 @@ tests:
         exp_samples:
           - labels: 'namespace_workload_container:container_cpu_cfs_throttled_periods:ratio_1h{namespace="media", workload="plex", workload_type="statefulset", container="plex", label_thecluster_io_workload="interactive"}'
             value: 0.2
+      # Labelled Batch and unlabelled pods are both throttled at 50%, and both stay off the panel.
+      - expr: |
+          last_over_time(namespace_workload_container:container_cpu_cfs_throttled_periods:ratio_1h{label_thecluster_io_workload="interactive", namespace="ci"}[1h])
+          > 0.1
+        eval_time: 3h
+        exp_samples: []
       # The unlabelled pod is still recorded, just as Batch.
       - expr: namespace_workload_container:container_cpu_cfs_throttled_periods:ratio_1d{workload="ci"}
         eval_time: 3h

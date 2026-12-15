@@ -40,7 +40,7 @@
 		},
 		{
 			"title": "Interactive containers throttled in over 10% of CPU periods",
-			"description": "Each point is the share of CFS periods the container was throttled in over an hour. Only containers labelled thecluster.io/workload: interactive are drawn; Batch is expected to hit its limit.",
+			"description": "Each point is the share of CFS periods the container was throttled in over an hour. Only containers labelled thecluster.io/workload: interactive are drawn; Batch is expected to hit its limit. Only a container with a CPU limit is ever throttled.",
 			"type": "timeseries",
 			"gridPos": { "x": 0, "y": 22, "w": 24, "h": 12 },
 			"datasource": { "type": "prometheus", "uid": "prometheus-longterm" },
