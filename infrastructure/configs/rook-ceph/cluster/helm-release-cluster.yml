@@ -83,8 +83,6 @@ spec:
           # with the 7-day interval as it is. high_recovery_ops is for a recovery
           # only, and left set it put background work ahead of clients.
           osd_mclock_profile: high_client_ops
-          # Unset, Ceph uses 0.8 of the memory limit. apollo overrides it per host.
-          osd_memory_target: "3435973836"
       mon:
         # https://github.com/rook/rook/blob/0a1dd5e9e619481432cc66347a45072178ca0b48/deploy/examples/cluster.yaml#L51-L52
         count: 3
@@ -112,32 +110,34 @@ spec:
             memory: 1Gi
           limits:
             memory: 2Gi
+        # Ceph sets osd_memory_target to an OSD's memory request, capped at 0.8 of
+        # its limit, above anything in the config database.
         osd:
           requests:
             cpu: 350m
-            memory: 4Gi
+            memory: 3328Mi
           limits:
             memory: 8Gi
         osd-ssd:
           requests:
             cpu: 50m
-            memory: 4Gi
+            memory: 3328Mi
           limits:
             memory: 6Gi
         osd-nvme:
           requests:
             cpu: 30m
-            memory: 3Gi
+            memory: 2560Mi
           limits:
             memory: 5Gi
-        # An OOM kill here blocks the OSD.
+        # Rook's chart puts the first prepare of a 15Ti disk at up to 1200Mi.
         prepareosd:
           requests:
             cpu: 150m
             memory: 32Mi
           limits:
             cpu: "1"
-            memory: 256Mi
+            memory: 1200Mi
         crashcollector:
           requests:
             cpu: 10m
@@ -210,16 +210,15 @@ spec:
           # nvme/sata gap is well under the protocol overhead, so they join the ssd pool.
           # Rook never reclasses an existing OSD; use `ceph osd crush set-device-class`.
           #
-          # The 4Gi default osd request leaves the third of apollo's eight OSDs
-          # unschedulable on its 31.2 GiB. osd_memory_target must stay under the limit:
-          #   ceph config set osd/host:apollo osd_memory_target 2147483648
+          # The default osd request leaves the third of apollo's eight OSDs
+          # unschedulable on its 31.2 GiB.
           # Needs UnstoppableMango/nixos#377, which drops apollo's CI role.
           # Keep the memory request in sync with osd-nvme.
           - name: apollo
             resources:
               requests:
                 cpu: 150m
-                memory: 3Gi
+                memory: 2560Mi
               limits:
                 memory: 6Gi
             devices:
