@@ -46,6 +46,10 @@ spec:
     match[]:
       - '{__name__=~"namespace_workload_container:.+:(quantile95_1d|max_1d|increase1h)"}'
   honorLabels: true
+  # A second main replica would otherwise split every series in two.
+  metricRelabelings:
+    - action: labeldrop
+      regex: prometheus_replica
   scrapeInterval: 1m
   staticConfigs:
     - targets:

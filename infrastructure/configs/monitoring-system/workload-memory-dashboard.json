@@ -1,42 +1,42 @@
 {
-  "title": "Workload memory",
-  "uid": "workload-memory",
-  "tags": ["right-sizing"],
-  "time": { "from": "now-30d", "to": "now" },
-  "refresh": "1h",
-  "schemaVersion": 39,
-  "panels": [
-    {
-      "title": "Memory peak above 80% of limit",
-      "description": "Each point is the container's peak working set over the trailing day, as a fraction of its memory limit. Only points above 0.8 are drawn.",
-      "type": "timeseries",
-      "gridPos": { "x": 0, "y": 0, "w": 24, "h": 12 },
-      "datasource": { "type": "prometheus", "uid": "prometheus-longterm" },
-      "fieldConfig": { "defaults": { "unit": "percentunit", "min": 0.8 } },
-      "targets": [
-        {
-          "refId": "A",
-          "expr": "namespace_workload_container:container_memory_working_set_bytes:max_1d\n/ on (namespace, workload, workload_type, container)\nnamespace_workload_container:kube_pod_container_resource_limits_memory_bytes:max_1d\n> 0.8",
-          "legendFormat": "{{namespace}}/{{workload}}/{{container}}"
-        }
-      ]
-    },
-    {
-      "title": "OOM kills",
-      "type": "table",
-      "gridPos": { "x": 0, "y": 12, "w": 24, "h": 10 },
-      "datasource": { "type": "prometheus", "uid": "prometheus-longterm" },
-      "targets": [
-        {
-          "refId": "A",
-          "expr": "sum by (namespace, workload, workload_type, container) (sum_over_time(namespace_workload_container:kube_pod_container_oom_kills:increase1h[$__range])) > 0",
-          "instant": true,
-          "format": "table"
-        }
-      ],
-      "transformations": [
-        { "id": "organize", "options": { "excludeByName": { "Time": true }, "renameByName": { "Value": "OOM kills" } } }
-      ]
-    }
-  ]
+	"title": "Workload memory",
+	"uid": "workload-memory",
+	"tags": ["right-sizing"],
+	"time": { "from": "now-30d", "to": "now" },
+	"refresh": "1h",
+	"schemaVersion": 39,
+	"panels": [
+		{
+			"title": "Memory peak above 80% of limit",
+			"description": "Each point is the container's peak working set over the trailing day, as a fraction of its memory limit. Only points above 0.8 are drawn.",
+			"type": "timeseries",
+			"gridPos": { "x": 0, "y": 0, "w": 24, "h": 12 },
+			"datasource": { "type": "prometheus", "uid": "prometheus-longterm" },
+			"fieldConfig": { "defaults": { "unit": "percentunit", "min": 0.8 } },
+			"targets": [
+				{
+					"refId": "A",
+					"expr": "last_over_time(namespace_workload_container:container_memory_working_set_bytes:max_1d[1h])\n/ on (namespace, workload, workload_type, container)\nlast_over_time(namespace_workload_container:kube_pod_container_resource_limits_memory_bytes:max_1d[1h])\n> 0.8",
+					"legendFormat": "{{namespace}}/{{workload}}/{{container}}"
+				}
+			]
+		},
+		{
+			"title": "OOM kills",
+			"type": "table",
+			"gridPos": { "x": 0, "y": 12, "w": 24, "h": 10 },
+			"datasource": { "type": "prometheus", "uid": "prometheus-longterm" },
+			"targets": [
+				{
+					"refId": "A",
+					"expr": "sum by (namespace, workload, workload_type, container) (sum_over_time(namespace_workload_container:kube_pod_container_oom_kills:increase1h[$__range])) > 0",
+					"instant": true,
+					"format": "table"
+				}
+			],
+			"transformations": [
+				{ "id": "organize", "options": { "excludeByName": { "Time": true }, "renameByName": { "Value": "OOM kills" } } }
+			]
+		}
+	]
 }

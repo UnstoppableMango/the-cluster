@@ -21,9 +21,9 @@ tests:
     promql_expr_test:
       # The dashboard's memory panel.
       - expr: |
-          namespace_workload_container:container_memory_working_set_bytes:max_1d
+          last_over_time(namespace_workload_container:container_memory_working_set_bytes:max_1d[1h])
           / on (namespace, workload, workload_type, container)
-          namespace_workload_container:kube_pod_container_resource_limits_memory_bytes:max_1d
+          last_over_time(namespace_workload_container:kube_pod_container_resource_limits_memory_bytes:max_1d[1h])
           > 0.8
         eval_time: 3h
         exp_samples:
