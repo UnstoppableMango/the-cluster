@@ -294,6 +294,17 @@
 			"groupName": "renovate-operator"
 		},
 		{
+			"description": "wishlists is ours, so a bad release is fixed by the next one rather than avoided by waiting. It skips the release age and schedule and gets its own PR, so it ships without the weekly deployed group.",
+			"matchPackageNames": [
+				"ghcr.io/unmango/wishlists/**"
+			],
+			"groupName": "wishlists",
+			"minimumReleaseAge": null,
+			"schedule": [
+				"at any time"
+			]
+		},
+		{
 			"matchPackageNames": [
 				"ghcr.io/unmango/actions-runner"
 			],
