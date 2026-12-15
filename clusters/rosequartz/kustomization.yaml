@@ -1,0 +1,115 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: flux-system
+# Each ks.yaml holds one Flux Kustomization's name, path and dependsOn.
+resources:
+  - ../../apps/arc-runners/ks.yaml
+  - ../../apps/unmango-runners/ks.yaml
+  - ../../apps/pihole/rosequartz/ks.yaml
+  - ../../apps/renovate/ks.yaml
+  - ../../apps/claude/ks.yaml
+  - ../../apps/palworld/ks.yaml
+  - ../../apps/slackerworld/ks.yaml
+  - ../../apps/adventureworld/ks.yaml
+  - ../../apps/ramworld/ks.yaml
+  - ../../apps/keycloak/ks.yaml
+  - ../../apps/unifi/ks.yaml
+  - ../../apps/knot/ks.yaml
+  - ../../apps/spindle/ks.yaml
+  - ../../apps/media/ks.yaml
+  - ../../apps/thecluster-lan/ks.yaml
+  - ../../apps/architecture/ks.yaml
+  - ../../apps/harbor-system/ks.yaml
+  - ../../apps/pds/ks.yaml
+  - ../../apps/nixery/ks.yaml
+  - ../../apps/anubis/ks.yaml
+  - ../../apps/seedvault/ks.yaml
+  - ../../apps/nextcloud/ks.yaml
+  - ../../apps/collabora/ks.yaml
+  - ../../apps/wishlists/ks.yaml
+  - ../../apps/gitea/ks.yaml
+  - ../../apps/gitea-runners/ks.yaml
+  - ../../apps/runners/ks.yaml
+  - ../../apps/bitwarden/ks.yaml
+  - ../../apps/vcs/ks.yaml
+  - ../../apps/pulumi/ks.yaml
+  - ../../apps/backstage/ks.yaml
+  - ../../infrastructure/controllers/cert-manager-system/crds/ks.yaml
+  - ../../infrastructure/controllers/cert-manager-system/ks.yaml
+  - ../../infrastructure/controllers/metallb-system/ks.yaml
+  - ../../infrastructure/configs/metallb-system/rosequartz/ks.yaml
+  - ../../infrastructure/controllers/metrics-server-system/ks.yaml
+  - ../../infrastructure/controllers/nvidia-system/ks.yaml
+  - ../../infrastructure/controllers/sealed-secrets-system/ks.yaml
+  - ../../infrastructure/controllers/rook-ceph/ks.yaml
+  - ../../infrastructure/controllers/multus/ks.yaml
+  - ../../infrastructure/configs/rook-ceph/cluster/ks.yaml
+  - ../../infrastructure/configs/rook-ceph/storage/ks.yaml
+  - ../../infrastructure/controllers/external-snapshotter/ks.yaml
+  - ../../infrastructure/configs/rook-ceph/snapshots/ks.yaml
+  - ../../infrastructure/configs/cert-manager-system/issuers/ks.yaml
+  - ../../infrastructure/controllers/gateway-api/ks.yaml
+  - ../../infrastructure/configs/nginx-gateway-system/ks.yaml
+  - ../../infrastructure/controllers/nginx-gateway-system/rosequartz/ks.yaml
+  - ../../infrastructure/controllers/velero-system/ks.yaml
+  - ../../infrastructure/configs/velero-system/ks.yaml
+  - ../../infrastructure/configs/rook-ceph/dashboard/ks.yaml
+  - ../../infrastructure/controllers/flux-system/ks.yaml
+  - ../../infrastructure/controllers/arc-system/ks.yaml
+  - ../../infrastructure/controllers/cnpg-system/ks.yaml
+  - ../../infrastructure/controllers/renovate-operator/ks.yaml
+  - ../../infrastructure/configs/cert-manager-system/bundle/ks.yaml
+  - ../../infrastructure/controllers/thecluster-operator-system/ks.yaml
+  - ../../infrastructure/controllers/cloudflare-system/cloudflare-operator/ks.yaml
+  - ../../infrastructure/configs/cloudflare-system/cloudflare-operator/ks.yaml
+  - ../../infrastructure/controllers/monitoring-system/prometheus-operator-crds/ks.yaml
+  - ../../infrastructure/controllers/monitoring-system/ks.yaml
+  - ../../infrastructure/configs/monitoring-system/ks.yaml
+  - ../../infrastructure/controllers/enclave-system/ks.yaml
+  - ../../infrastructure/configs/nested-containers/ks.yaml
+  - ../../infrastructure/controllers/k3k-system/ks.yaml
+  - ../../infrastructure/controllers/external-secrets-system/ks.yaml
+  - ../../infrastructure/configs/external-secrets-system/ks.yaml
+  - ../../infrastructure/controllers/pulumi-system/ks.yaml
+patches:
+  - target:
+      group: kustomize.toolkit.fluxcd.io
+      kind: Kustomization
+    patch: |
+      apiVersion: kustomize.toolkit.fluxcd.io/v1
+      kind: Kustomization
+      metadata:
+        name: all
+      spec:
+        sourceRef:
+          kind: GitRepository
+          name: flux-system
+        interval: 10m
+        prune: true
+        wait: true
+  # CRDs outlive the trees that install them.
+  - target:
+      group: kustomize.toolkit.fluxcd.io
+      kind: Kustomization
+      name: infra-(cert-manager|monitoring)-crds
+    patch: |
+      - op: replace
+        path: /spec/prune
+        value: false
+  # A suspended Kustomization never reports Ready. Set back to true once unsuspended.
+  - target:
+      group: kustomize.toolkit.fluxcd.io
+      kind: Kustomization
+      name: infra-enclave
+    patch: |
+      - op: replace
+        path: /spec/wait
+        value: false
+  # The tunnel is slow to register with Cloudflare, and nothing gates on it.
+  - target:
+      group: kustomize.toolkit.fluxcd.io
+      kind: Kustomization
+      name: infra-configs-cloudflare-operator
+    patch: |
+      - op: remove
+        path: /spec/wait

@@ -1,0 +1,8 @@
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: infra-configs-nginx-gateway
+spec:
+  path: ./infrastructure/configs/nginx-gateway-system
+  dependsOn:
+    - name: infra-configs-cert-manager

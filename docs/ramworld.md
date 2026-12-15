@@ -45,5 +45,5 @@ The pod is pinned to `gaea` with a `nodeSelector`, which is the only node that c
 ## Abandoning the experiment
 
 The world is on Ceph, not in RAM, so nothing is lost by deleting the app.
-Remove `apps/ramworld` and the `apps-ramworld` Kustomization from `clusters/rosequartz/apps.yaml`.
+Remove `apps/ramworld` and its entry in `clusters/rosequartz/kustomization.yaml`.
 The `data-ramworld-0` claim holds the last mirrored save under `palworld/Pal/Saved/`, and `standard-rwo` reclaims `Delete`, so copy it off first if it is worth keeping.

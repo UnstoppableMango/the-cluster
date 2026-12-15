@@ -1,0 +1,10 @@
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: infra-nginx-gateway
+spec:
+  path: ./infrastructure/controllers/nginx-gateway-system/rosequartz
+  dependsOn:
+    - name: infra-gateway-api
+    - name: infra-configs-nginx-gateway
+    - name: infra-configs-metallb

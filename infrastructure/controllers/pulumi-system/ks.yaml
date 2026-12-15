@@ -1,0 +1,6 @@
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: infra-pulumi-system
+spec:
+  path: ./infrastructure/controllers/pulumi-system

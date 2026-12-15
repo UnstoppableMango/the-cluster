@@ -1,0 +1,12 @@
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: apps-seedvault
+spec:
+  path: ./apps/seedvault
+  # Not a dependsOn edge on infra-configs-cloudflare-operator: it does not wait.
+  dependsOn:
+    - name: infra-sealed-secrets
+    - name: infra-configs-rook-ceph-storage
+    - name: infra-configs-cert-manager
+    - name: infra-nginx-gateway

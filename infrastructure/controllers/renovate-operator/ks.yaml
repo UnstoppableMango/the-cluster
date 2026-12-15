@@ -1,0 +1,6 @@
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: infra-renovate-operator
+spec:
+  path: ./infrastructure/controllers/renovate-operator

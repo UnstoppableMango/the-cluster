@@ -274,7 +274,7 @@ With the pihole module's `thecluster.lan` wildcard, it could also turn `github.c
 
 Do not add a cluster-wide ndots policy.
 If a namespace's musl workloads need fewer queries than autopath gives them, add an opt-in policy under `infrastructure/configs/dns-ndots/`, wired like `nested-containers`.
-It needs a `Kustomization` in `clusters/rosequartz/infrastructure.yaml`.
+It needs a `ks.yaml` listed in `clusters/rosequartz/kustomization.yaml`.
 The binding matches namespaces labelled `thecluster.lan/ndots: "2"`, and only pods without their own `dnsConfig`.
 This is an untested sketch:
 

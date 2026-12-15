@@ -1,0 +1,10 @@
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: infra-cloudflare-operator
+spec:
+  path: ./infrastructure/controllers/cloudflare-system/cloudflare-operator
+  dependsOn:
+    - name: infra-sealed-secrets
+    # The manager registers its Gateway controllers only if the CRDs exist at startup.
+    - name: infra-gateway-api

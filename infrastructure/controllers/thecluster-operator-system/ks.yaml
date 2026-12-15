@@ -1,0 +1,9 @@
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: infra-thecluster-operator
+spec:
+  path: ./infrastructure/controllers/thecluster-operator-system
+  dependsOn:
+    # The Repository controller watches AutoscalingRunnerSets and exits if the CRD is missing.
+    - name: infra-arc-system
