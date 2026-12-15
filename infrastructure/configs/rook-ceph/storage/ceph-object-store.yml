@@ -26,7 +26,7 @@ spec:
     instances: 2
     resources:
       limits:
-        memory: 1024Mi
+        memory: 2560Mi
       requests:
-        cpu: 500m
-        memory: 1024Mi
+        cpu: 30m
+        memory: 1Gi

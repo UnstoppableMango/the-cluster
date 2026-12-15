@@ -67,27 +67,30 @@ spec:
       #     -o custom-columns='NAME:.metadata.name,C:.spec.containers[*].name' \
       #     | grep csi
       #   kubectl -n rook-ceph get drivers.csi.ceph.io -o jsonpath='{range .items[*]}{.metadata.name}{"\n"}{.spec.controllerPlugin.resources}{"\n"}{.spec.nodePlugin.resources}{"\n"}{end}'
+      # Sized from 14 days of usage to 2026-12-15, by the rule in AGENTS.md.
+      # The controller plugins elect a leader and the node plugins serve the
+      # dataplane, so no CSI container has a CPU limit.
       csiRBDProvisionerResource: |
         - name: csi-provisioner
           resource:
-            requests: {memory: 128Mi, cpu: 100m}
-            limits: {memory: 256Mi}
+            requests: {memory: 64Mi, cpu: 10m}
+            limits: {memory: 96Mi}
         - name: csi-resizer
           resource:
-            requests: {memory: 128Mi, cpu: 100m}
-            limits: {memory: 256Mi}
+            requests: {memory: 64Mi, cpu: 10m}
+            limits: {memory: 96Mi}
         - name: csi-attacher
           resource:
-            requests: {memory: 128Mi, cpu: 100m}
-            limits: {memory: 256Mi}
+            requests: {memory: 64Mi, cpu: 10m}
+            limits: {memory: 96Mi}
         - name: csi-snapshotter
           resource:
-            requests: {memory: 128Mi, cpu: 100m}
-            limits: {memory: 256Mi}
+            requests: {memory: 64Mi, cpu: 10m}
+            limits: {memory: 96Mi}
         - name: csi-rbdplugin
           resource:
-            requests: {memory: 512Mi, cpu: 100m}
-            limits: {memory: 1Gi}
+            requests: {memory: 192Mi, cpu: 10m}
+            limits: {memory: 512Mi}
         - name: csi-omap-generator
           resource:
             requests: {memory: 512Mi, cpu: 250m}
@@ -95,50 +98,59 @@ spec:
       csiRBDPluginResource: |
         - name: driver-registrar
           resource:
-            requests: {memory: 128Mi, cpu: 50m}
-            limits: {memory: 256Mi}
+            requests: {memory: 32Mi, cpu: 10m}
+            limits: {memory: 64Mi}
         - name: csi-rbdplugin
           resource:
-            requests: {memory: 512Mi, cpu: 250m}
-            limits: {memory: 1Gi}
+            requests: {memory: 256Mi, cpu: 10m}
+            limits: {memory: 512Mi}
       csiCephFSProvisionerResource: |
         - name: csi-provisioner
           resource:
-            requests: {memory: 128Mi, cpu: 100m}
-            limits: {memory: 256Mi}
+            requests: {memory: 64Mi, cpu: 10m}
+            limits: {memory: 160Mi}
         - name: csi-resizer
           resource:
-            requests: {memory: 128Mi, cpu: 100m}
-            limits: {memory: 256Mi}
+            requests: {memory: 64Mi, cpu: 10m}
+            limits: {memory: 160Mi}
         - name: csi-attacher
           resource:
-            requests: {memory: 128Mi, cpu: 100m}
-            limits: {memory: 256Mi}
+            requests: {memory: 64Mi, cpu: 10m}
+            limits: {memory: 160Mi}
         - name: csi-snapshotter
           resource:
-            requests: {memory: 128Mi, cpu: 100m}
-            limits: {memory: 256Mi}
+            requests: {memory: 64Mi, cpu: 10m}
+            limits: {memory: 160Mi}
         - name: csi-cephfsplugin
           resource:
-            requests: {memory: 512Mi, cpu: 250m}
-            limits: {memory: 1Gi}
+            requests: {memory: 64Mi, cpu: 10m}
+            limits: {memory: 128Mi}
       csiCephFSPluginResource: |
         - name: driver-registrar
           resource:
-            requests: {memory: 128Mi, cpu: 50m}
-            limits: {memory: 256Mi}
+            requests: {memory: 32Mi, cpu: 10m}
+            limits: {memory: 64Mi}
         - name: csi-cephfsplugin
           resource:
-            requests: {memory: 512Mi, cpu: 250m}
-            limits: {memory: 1Gi}
+            requests: {memory: 128Mi, cpu: 20m}
+            limits: {memory: 256Mi}
+    # The CSI operator elects a leader; null drops the chart's CPU limit.
+    ceph-csi-operator:
+      controllerManager:
+        manager:
+          resources:
+            limits:
+              cpu: null
+              memory: 160Mi
     monitoring:
       enabled: true
     # Off for memory on the smaller nodes.
     enableDiscoveryDaemon: false
     env: {}
+    # The operator elects a leader, so it has no CPU limit.
     resources:
       limits:
         memory: 512Mi
       requests:
-        cpu: 200m
-        memory: 128Mi
+        cpu: 400m
+        memory: 192Mi

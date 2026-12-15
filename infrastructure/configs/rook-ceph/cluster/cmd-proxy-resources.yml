@@ -1,0 +1,52 @@
+# Rook adds a cmd-proxy sidecar to the mgr pod when the network provider is
+# multus, and gives it the mgr's own resources, with no key of its own. It
+# runs `sleep infinity` for kubectl exec, so this sizes it from 14 days of
+# usage to 2026-12-15 (3.6MB p95, 35MB peak) instead of reserving a second mgr.
+# The pod is mutated, not the Deployment, so Rook's reconcile sees no drift.
+apiVersion: admissionregistration.k8s.io/v1
+kind: MutatingAdmissionPolicy
+metadata:
+  name: rook-ceph-cmd-proxy-resources
+spec:
+  # Admitting the mgr unsized beats not admitting it.
+  failurePolicy: Ignore
+  reinvocationPolicy: Never
+  matchConstraints:
+    namespaceSelector:
+      matchLabels:
+        kubernetes.io/metadata.name: rook-ceph
+    objectSelector:
+      matchLabels:
+        app: rook-ceph-mgr
+    resourceRules:
+      - apiGroups: [""]
+        apiVersions: ["v1"]
+        operations: ["CREATE"]
+        resources: ["pods"]
+  matchConditions:
+    - name: has-cmd-proxy
+      expression: object.spec.containers.exists(c, c.name == "cmd-proxy")
+  mutations:
+    - patchType: ApplyConfiguration
+      applyConfiguration:
+        expression: >
+          Object{
+            spec: Object.spec{
+              containers: [
+                Object.spec.containers{
+                  name: "cmd-proxy",
+                  resources: Object.spec.containers.resources{
+                    requests: {"cpu": "10m", "memory": "32Mi"},
+                    limits: {"memory": "96Mi"}
+                  }
+                }
+              ]
+            }
+          }
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: MutatingAdmissionPolicyBinding
+metadata:
+  name: rook-ceph-cmd-proxy-resources
+spec:
+  policyName: rook-ceph-cmd-proxy-resources

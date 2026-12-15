@@ -5,6 +5,13 @@ metadata:
   namespace: gitea
 spec:
   instances: 1
+  # No CPU limit: Postgres serves the app's dataplane.
+  resources:
+    requests:
+      cpu: 100m
+      memory: 192Mi
+    limits:
+      memory: 384Mi
   certificates:
     serverCASecret: postgres-pki-ca
     serverTLSSecret: postgres-server-cert

@@ -38,10 +38,10 @@ spec:
       resources:
         limits:
           cpu: 100m
-          memory: 256Mi
-        requests:
-          cpu: 50m
           memory: 128Mi
+        requests:
+          cpu: 10m
+          memory: 64Mi
     initContainers:
       - name: velero-plugin-for-aws
         image: velero/velero-plugin-for-aws:v1.15.0
@@ -57,9 +57,9 @@ spec:
     resources:
       limits:
         cpu: 1000m
-        memory: 512Mi
+        memory: 1Gi
       requests:
-        cpu: 500m
+        cpu: 50m
         memory: 128Mi
     upgradeJobResources:
       limits:
@@ -93,3 +93,13 @@ spec:
       backupStorageLocation: []
       volumeSnapshotLocation: []
       defaultBackupStorageLocation: thecluster
+      # Maintenance jobs run kopia over one repository each. Their largest peak in
+      # 14 days to 2026-12-15 was 317MB, on the media repository.
+      repositoryMaintenanceJob:
+        repositoryConfigData:
+          global:
+            podResources:
+              cpuRequest: 50m
+              cpuLimit: "1"
+              memoryRequest: 64Mi
+              memoryLimit: 768Mi

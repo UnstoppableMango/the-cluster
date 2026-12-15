@@ -24,10 +24,10 @@ spec:
     image:
       repository: ghcr.io/cloudnative-pg/cloudnative-pg
       tag: 1.31.0
+    # The operator elects a leader, so it has no CPU limit.
     resources:
       requests:
-        cpu: 100m
-        memory: 100Mi
+        cpu: 20m
+        memory: 192Mi
       limits:
-        cpu: 100m
-        memory: 200Mi
+        memory: 512Mi

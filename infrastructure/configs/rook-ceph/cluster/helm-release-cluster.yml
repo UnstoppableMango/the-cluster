@@ -95,17 +95,64 @@ spec:
           - name: rook
             enabled: true
       removeOSDsIfOutAndSafeToRemove: true
-      # The log collector is an idle logrotate loop, and the chart default reserves
-      # about four cores and 3Gi across every ceph pod.
-      # The mgr's working set already reaches the chart's memory limit, and the
-      # cgroup OOM-kills it around midnight UTC most days.
+      # Sized from 14 days of usage to 2026-12-15, by the rule in AGENTS.md. Every
+      # daemon here serves the dataplane, so none has a CPU limit.
+      # Rook gives each daemon's init containers the daemon's own resources.
+      # An osd-<class> key beats a node's resources, so only classes that live on
+      # one node have a key: ssd is zeus's, nvme is apollo's.
       resources:
         mgr:
           requests:
-            cpu: 500m
+            cpu: 1100m
+            memory: 2560Mi
+          limits:
+            memory: 6Gi
+        mon:
+          requests:
+            cpu: 50m
             memory: 1Gi
           limits:
+            memory: 2Gi
+        # The hdd OSDs on gaea and zeus.
+        osd:
+          requests:
+            cpu: 350m
+            memory: 4Gi
+          limits:
+            memory: 8Gi
+        osd-ssd:
+          requests:
+            cpu: 50m
+            memory: 4Gi
+          limits:
+            memory: 6Gi
+        osd-nvme:
+          requests:
+            cpu: 30m
             memory: 3Gi
+          limits:
+            memory: 5Gi
+        # Samples are sparse for a job this short, and the chart warns that an OOM
+        # kill here blocks the OSD, so the limit is generous.
+        prepareosd:
+          requests:
+            cpu: 150m
+            memory: 32Mi
+          limits:
+            memory: 256Mi
+        crashcollector:
+          requests:
+            cpu: 10m
+            memory: 32Mi
+          limits:
+            memory: 64Mi
+        exporter:
+          requests:
+            cpu: 10m
+            memory: 32Mi
+          limits:
+            memory: 64Mi
+        # The log collector is an idle logrotate loop.
         logcollector:
           requests:
             cpu: 10m
@@ -166,13 +213,14 @@ spec:
           # unschedulable on its 31.2 GiB. osd_memory_target must stay under the limit:
           #   ceph config set osd/host:apollo osd_memory_target 2147483648
           # Needs UnstoppableMango/nixos#377, which drops apollo's CI role.
+          # Its nvme OSDs take the osd-nvme resources instead; keep both requests at 3Gi.
           - name: apollo
             resources:
               requests:
-                cpu: "1"
+                cpu: 150m
                 memory: 3Gi
               limits:
-                memory: 3Gi
+                memory: 6Gi
             devices:
               - name: /dev/disk/by-id/nvme-Samsung_SSD_960_EVO_500GB_S3X4NB0K324732Y
                 config:
@@ -185,3 +233,7 @@ spec:
         enabled: false
     toolbox:
       enabled: true
+      # Merged into the chart's default resources.
+      resources:
+        requests:
+          cpu: 50m

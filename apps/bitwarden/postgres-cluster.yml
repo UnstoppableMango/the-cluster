@@ -5,6 +5,13 @@ metadata:
   namespace: bitwarden
 spec:
   instances: 1
+  # No CPU limit: Postgres serves the app's dataplane.
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+    limits:
+      memory: 256Mi
   certificates:
     serverCASecret: postgres-pki-ca
     serverTLSSecret: postgres-server-cert
