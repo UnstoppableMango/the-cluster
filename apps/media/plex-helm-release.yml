@@ -16,8 +16,16 @@ spec:
         kind: HelmRepository
         name: plex
   values:
+    # vrk8s1's 2080 Ti; the class adds the GPU-node selector. See docs/gpu.md.
+    runtimeClassName: nvidia
+    nodeSelector:
+      kubernetes.io/hostname: vrk8s1
     pms:
       configExistingClaim: plex-config-v2
+      # Adds `nvidia.com/gpu: 1` to the limits.
+      gpu:
+        nvidia:
+          enabled: true
       resources:
         limits:
           cpu: "8"

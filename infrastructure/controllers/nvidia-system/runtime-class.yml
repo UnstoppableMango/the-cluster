@@ -4,7 +4,7 @@ kind: RuntimeClass
 metadata:
   name: nvidia
 handler: nvidia
-# Only apollo defines the handler; elsewhere pods fail with
+# Only GPU workers define the handler; elsewhere pods fail with
 # "no runtime for nvidia is configured".
 scheduling:
   nodeSelector:
