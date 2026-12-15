@@ -59,8 +59,8 @@
           ''
             cp -r ${src} tree
             chmod -R u+w tree
-            # promtool reads rule files, not PrometheusRule objects.
-            grep -rlx 'kind: PrometheusRule' tree | xargs -r yq -i '.spec'
+            # promtool reads rule files, not PrometheusRule objects. yq -i rewrites only its first file.
+            grep -rlx 'kind: PrometheusRule' tree | xargs -r -n1 yq -i '.spec'
             find tree -name '*.test.yml' -print0 | xargs -0 -r promtool test rules
             touch $out
           '';
