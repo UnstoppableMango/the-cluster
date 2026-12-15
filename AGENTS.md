@@ -97,8 +97,13 @@ There is one pattern rule per top-level manifest directory rather than a bare `%
 - **Nested containers:** a pod that runs its own container runtime (dind, podman, buildkitd, kind) sets `runtimeClassName: nested-containers` and `hostUsers: false` rather than `privileged: true`.
   An admission policy enforces both; `docs/nested-containers.md` has the dind recipe.
 - **Resources:** every container declares a CPU request, a memory request, and a memory limit.
-  Requests track measured steady-state usage rounded up, floored at 10m CPU and 32Mi; memory limits sit at two to three times the observed peak.
-  Add a CPU limit only where throttling is acceptable, and omit it on anything holding a leader lease or serving a dataplane.
+  Requests are floored at 10m CPU and 32Mi; memory limits sit at two to three times the observed peak.
+  How the rest is set depends on whether the workload is Interactive or Batch, as `CONTEXT.md` defines them.
+  A pod template opts into Interactive with the label `thecluster.io/workload: interactive`, and anything without it is Batch.
+  The label marks the kind and sets nothing itself, so the requests and limits below still have to be written.
+  An Interactive workload requests the CPU and memory burst it must always get, since CPU shares under contention follow requests, and omits the CPU limit.
+  A Batch workload requests measured steady-state usage rounded up, and keeps a CPU limit, so it cannot become a noisy neighbour.
+  Interactive or Batch, a workload holding a leader lease or serving a dataplane omits the CPU limit.
   Setting a limit without a request is a trap: Kubernetes copies the limit into the request, and the workload reserves its ceiling.
 
 Container resources deserve their own note, because a chart is not evidence that they are set.
