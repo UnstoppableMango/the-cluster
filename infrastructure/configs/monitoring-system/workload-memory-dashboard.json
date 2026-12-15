@@ -1,5 +1,5 @@
 {
-	"title": "Workload memory",
+	"title": "Workload resources",
 	"uid": "workload-memory",
 	"tags": ["right-sizing"],
 	"time": { "from": "now-30d", "to": "now" },
@@ -36,6 +36,21 @@
 			],
 			"transformations": [
 				{ "id": "organize", "options": { "excludeByName": { "Time": true }, "renameByName": { "Value": "OOM kills" } } }
+			]
+		},
+		{
+			"title": "Interactive containers throttled in over 10% of CPU periods",
+			"description": "Each point is the share of CFS periods the container was throttled in over an hour. Only containers labelled thecluster.io/workload: interactive are drawn; Batch is expected to hit its limit.",
+			"type": "timeseries",
+			"gridPos": { "x": 0, "y": 22, "w": 24, "h": 12 },
+			"datasource": { "type": "prometheus", "uid": "prometheus-longterm" },
+			"fieldConfig": { "defaults": { "unit": "percentunit", "min": 0.1 } },
+			"targets": [
+				{
+					"refId": "A",
+					"expr": "last_over_time(namespace_workload_container:container_cpu_cfs_throttled_periods:ratio_1h{label_thecluster_io_workload=\"interactive\"}[1h])\n> 0.1",
+					"legendFormat": "{{namespace}}/{{workload}}/{{container}}"
+				}
 			]
 		}
 	]

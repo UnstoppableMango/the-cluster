@@ -1,0 +1,58 @@
+# promtool test rules, run by checks.prometheus-rules against the PrometheusRule's spec.
+rule_files:
+  - workload-cpu-rules.yml
+evaluation_interval: 1m
+tests:
+  # plex is Interactive and throttled in 20% of periods; runner is labelled Batch and ci is
+  # unlabelled, both throttled in 50%; quiet is Interactive and throttled in 5%.
+  - name: throttling panel lists only Interactive containers
+    interval: 1m
+    input_series:
+      - series: namespace_workload_pod:kube_pod_owner:relabel{namespace="media", pod="plex-0", workload="plex", workload_type="statefulset"}
+        values: 1x180
+      - series: namespace_workload_pod:kube_pod_owner:relabel{namespace="media", pod="quiet-0", workload="quiet", workload_type="statefulset"}
+        values: 1x180
+      - series: namespace_workload_pod:kube_pod_owner:relabel{namespace="ci", pod="runner-0", workload="runner", workload_type="statefulset"}
+        values: 1x180
+      - series: namespace_workload_pod:kube_pod_owner:relabel{namespace="ci", pod="ci-0", workload="ci", workload_type="statefulset"}
+        values: 1x180
+      - series: kube_pod_labels{job="kube-state-metrics", namespace="media", pod="plex-0", label_thecluster_io_workload="interactive"}
+        values: 1x180
+      - series: kube_pod_labels{job="kube-state-metrics", namespace="media", pod="quiet-0", label_thecluster_io_workload="interactive"}
+        values: 1x180
+      - series: kube_pod_labels{job="kube-state-metrics", namespace="ci", pod="runner-0", label_thecluster_io_workload="batch"}
+        values: 1x180
+      - series: kube_pod_labels{job="kube-state-metrics", namespace="ci", pod="ci-0"}
+        values: 1x180
+      # 600 periods a minute, as a 100ms CFS period gives.
+      - series: container_cpu_cfs_periods_total{job="kubelet", metrics_path="/metrics/cadvisor", image="x", namespace="media", pod="plex-0", container="plex"}
+        values: 0+600x180
+      - series: container_cpu_cfs_throttled_periods_total{job="kubelet", metrics_path="/metrics/cadvisor", image="x", namespace="media", pod="plex-0", container="plex"}
+        values: 0+120x180
+      - series: container_cpu_cfs_periods_total{job="kubelet", metrics_path="/metrics/cadvisor", image="x", namespace="media", pod="quiet-0", container="quiet"}
+        values: 0+600x180
+      - series: container_cpu_cfs_throttled_periods_total{job="kubelet", metrics_path="/metrics/cadvisor", image="x", namespace="media", pod="quiet-0", container="quiet"}
+        values: 0+30x180
+      - series: container_cpu_cfs_periods_total{job="kubelet", metrics_path="/metrics/cadvisor", image="x", namespace="ci", pod="runner-0", container="runner"}
+        values: 0+600x180
+      - series: container_cpu_cfs_throttled_periods_total{job="kubelet", metrics_path="/metrics/cadvisor", image="x", namespace="ci", pod="runner-0", container="runner"}
+        values: 0+300x180
+      - series: container_cpu_cfs_periods_total{job="kubelet", metrics_path="/metrics/cadvisor", image="x", namespace="ci", pod="ci-0", container="ci"}
+        values: 0+600x180
+      - series: container_cpu_cfs_throttled_periods_total{job="kubelet", metrics_path="/metrics/cadvisor", image="x", namespace="ci", pod="ci-0", container="ci"}
+        values: 0+300x180
+    promql_expr_test:
+      # The dashboard's throttling panel.
+      - expr: |
+          last_over_time(namespace_workload_container:container_cpu_cfs_throttled_periods:ratio_1h{label_thecluster_io_workload="interactive"}[1h])
+          > 0.1
+        eval_time: 3h
+        exp_samples:
+          - labels: 'namespace_workload_container:container_cpu_cfs_throttled_periods:ratio_1h{namespace="media", workload="plex", workload_type="statefulset", container="plex", label_thecluster_io_workload="interactive"}'
+            value: 0.2
+      # The unlabelled pod is still recorded, just as Batch.
+      - expr: namespace_workload_container:container_cpu_cfs_throttled_periods:ratio_1d{workload="ci"}
+        eval_time: 3h
+        exp_samples:
+          - labels: 'namespace_workload_container:container_cpu_cfs_throttled_periods:ratio_1d{namespace="ci", workload="ci", workload_type="statefulset", container="ci"}'
+            value: 0.5

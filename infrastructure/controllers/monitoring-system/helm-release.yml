@@ -104,6 +104,9 @@ spec:
         limits:
           memory: 64Mi
     kube-state-metrics:
+      # Interactive or Batch, as kube_pod_labels' label_thecluster_io_workload. See AGENTS.md.
+      metricLabelsAllowlist:
+        - pods=[thecluster.io/workload]
       resources:
         requests:
           cpu: 25m
