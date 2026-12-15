@@ -1,0 +1,10 @@
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: apps-anubis
+spec:
+  path: ./apps/anubis
+  # No dependsOn on the tunnel or the proxied apps: the cloudflare-operator
+  # Kustomization does not wait, and a missing target only answers 502.
+  dependsOn:
+    - name: infra-sealed-secrets

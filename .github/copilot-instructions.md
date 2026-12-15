@@ -8,7 +8,7 @@ No stacks are defined in Pulumi/TypeScript here; the only remaining use of Pulum
 ## Repository Structure
 
 - `apps/` - Flux GitOps manifests for application deployments
-- `clusters/` - Flux cluster bootstrap Kustomizations
+- `clusters/` - Flux's root path, listing each tree's `ks.yaml`
 - `infrastructure/` - Flux GitOps manifests for infrastructure (controllers/configs)
 - `hack/` - Development scripts, the sealed-secrets cert, and the `hack/secrets/` stub tree
 - `charts/` - Custom Helm charts

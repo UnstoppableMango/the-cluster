@@ -1,0 +1,10 @@
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: apps-pds
+spec:
+  path: ./apps/pds
+  # Not a dependsOn edge on infra-configs-cloudflare-operator: it does not wait.
+  dependsOn:
+    - name: infra-sealed-secrets
+    - name: infra-configs-rook-ceph-storage

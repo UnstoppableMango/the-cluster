@@ -34,7 +34,7 @@ make renovate       # run renovate now on every repo of one account; RENOVATE_JO
 
 ### Layout
 
-1. **`clusters/`**: Flux cluster bootstrap Kustomizations (per-cluster `apps.yaml`/`infrastructure.yaml`; only `rosequartz` exists)
+1. **`clusters/`**: Flux's root path per cluster (only `rosequartz` exists): a `kustomization.yaml` listing every tree's `ks.yaml` and patching in the defaults they share
 2. **`infrastructure/`**: Infrastructure manifests, split into `controllers/` (operator installs) and `configs/` (CRs against an installed controller)
 3. **`apps/`**: Application manifests
 4. **`charts/`**: Local Helm charts (`arc-runner-scale-set`, `redis`) referenced by HelmReleases in this repo
@@ -47,6 +47,11 @@ The images this repo deploys that are not upstream come from `github.com/unmango
 ### GitOps
 
 Flux manifests live in `clusters/`, `apps/`, and `infrastructure/`.
+Each tree Flux applies carries a `ks.yaml` beside its `kustomization.yaml`, holding its Flux Kustomization's name, path and `dependsOn`.
+`clusters/rosequartz/kustomization.yaml` lists every `ks.yaml` and patches in `sourceRef`, `interval`, `prune` and `wait`, so a new app adds its `ks.yaml` there and a departing one removes it.
+A tree that differs from those defaults gets a patch there targeted by name.
+Those files sit outside `clusters/rosequartz/`, which kustomize-controller allows because it builds with `LoadRestrictionsNone`; a local `kustomize build` needs `--load-restrictor=LoadRestrictionsNone` too.
+Every such tree needs a `kustomization.yaml` that lists its resources, since Flux's generated one would apply the `ks.yaml` too.
 Sealed Secrets are used for sensitive data.
 
 When a Flux manifest deploys a Helm chart with a companion container image (e.g. a chart version and an app image version that must stay in sync), group them in `.github/renovate.json` so Renovate bumps both in a single PR.
