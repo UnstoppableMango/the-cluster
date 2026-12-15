@@ -16,6 +16,9 @@ spec:
         kind: HelmRepository
         name: plex
   values:
+    # The chart has no pod-only labels, so this labels its other objects too.
+    commonLabels:
+      thecluster.io/workload: interactive
     # vrk8s1's 2080 Ti; the class adds the GPU-node selector. See docs/gpu.md.
     runtimeClassName: nvidia
     nodeSelector:
@@ -30,7 +33,8 @@ spec:
           cpu: "8"
           memory: 10Gi
         requests:
-          cpu: 250m
+          # Concurrent transcodes beside CI: audio, muxing and subtitle burn-in stay on the CPU.
+          cpu: "2"
           memory: 5Gi
     image:
       registry: index.docker.io

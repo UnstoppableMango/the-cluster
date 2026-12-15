@@ -1,0 +1,27 @@
+# Share of CFS periods each container was throttled in, per owning workload, carrying the
+# thecluster.io/workload pod label that kube-state-metrics exposes. Unlabelled pods are Batch.
+# Tested by workload-cpu-rules.test.yml through checks.prometheus-rules.
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: workload-cpu
+spec:
+  groups:
+    # The longterm Prometheus federates these and keeps them 90 days.
+    - name: workload-cpu-hourly
+      interval: 1h
+      rules:
+        - record: namespace_workload_container:container_cpu_cfs_throttled_periods:ratio_1h
+          expr: |
+            max by (namespace, workload, workload_type, container, label_thecluster_io_workload) (
+              (
+                sum by (namespace, pod, container) (rate(container_cpu_cfs_throttled_periods_total{job="kubelet", metrics_path="/metrics/cadvisor", container!="", image!=""}[1h]))
+                / sum by (namespace, pod, container) (rate(container_cpu_cfs_periods_total{job="kubelet", metrics_path="/metrics/cadvisor", container!="", image!=""}[1h]))
+              )
+              * on (namespace, pod) group_left (workload, workload_type)
+              namespace_workload_pod:kube_pod_owner:relabel
+              * on (namespace, pod) group_left (label_thecluster_io_workload)
+              kube_pod_labels{job="kube-state-metrics"}
+            )
+        - record: namespace_workload_container:container_cpu_cfs_throttled_periods:ratio_1d
+          expr: avg_over_time(namespace_workload_container:container_cpu_cfs_throttled_periods:ratio_1h[1d])
