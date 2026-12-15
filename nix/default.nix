@@ -36,6 +36,35 @@
           touch $out
         '';
 
+      # promtool test rules over every *.test.yml beside the PrometheusRules it names.
+      checks.prometheus-rules =
+        let
+          src = lib.fileset.toSource {
+            root = ../.;
+            fileset = lib.fileset.intersection (lib.fileset.fileFilter (f: f.hasExt "yml") ../.) (
+              lib.fileset.unions [
+                ../apps
+                ../infrastructure
+              ]
+            );
+          };
+        in
+        pkgs.runCommand "prometheus-rules-check"
+          {
+            nativeBuildInputs = with pkgs; [
+              prometheus.cli
+              yq-go
+            ];
+          }
+          ''
+            cp -r ${src} tree
+            chmod -R u+w tree
+            # promtool reads rule files, not PrometheusRule objects.
+            grep -rlx 'kind: PrometheusRule' tree | xargs -r yq -i '.spec'
+            find tree -name '*.test.yml' -print0 | xargs -0 -r promtool test rules
+            touch $out
+          '';
+
       checks.hack-scripts =
         let
           src = lib.fileset.toSource {

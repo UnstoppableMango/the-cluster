@@ -1,0 +1,74 @@
+# promtool test rules, run by checks.prometheus-rules against the PrometheusRule's spec.
+rule_files:
+  - workload-memory-rules.yml
+evaluation_interval: 1m
+tests:
+  - name: memory peak against limit
+    interval: 1m
+    input_series:
+      - series: namespace_workload_pod:kube_pod_owner:relabel{namespace="apps", pod="hot-0", workload="hot", workload_type="statefulset"}
+        values: 1x180
+      - series: namespace_workload_pod:kube_pod_owner:relabel{namespace="apps", pod="cool-0", workload="cool", workload_type="statefulset"}
+        values: 1x180
+      - series: container_memory_working_set_bytes{job="kubelet", metrics_path="/metrics/cadvisor", image="x", namespace="apps", pod="hot-0", container="app"}
+        values: 50x60 90x60 50x60
+      - series: container_memory_working_set_bytes{job="kubelet", metrics_path="/metrics/cadvisor", image="x", namespace="apps", pod="cool-0", container="app"}
+        values: 50x180
+      - series: kube_pod_container_resource_limits{job="kube-state-metrics", resource="memory", unit="byte", namespace="apps", pod="hot-0", container="app"}
+        values: 100x180
+      - series: kube_pod_container_resource_limits{job="kube-state-metrics", resource="memory", unit="byte", namespace="apps", pod="cool-0", container="app"}
+        values: 100x180
+    promql_expr_test:
+      # The dashboard's memory panel.
+      - expr: |
+          last_over_time(namespace_workload_container:container_memory_working_set_bytes:max_1d[1h])
+          / on (namespace, workload, workload_type, container)
+          last_over_time(namespace_workload_container:kube_pod_container_resource_limits_memory_bytes:max_1d[1h])
+          > 0.8
+        eval_time: 3h
+        exp_samples:
+          - labels: '{namespace="apps", workload="hot", workload_type="statefulset", container="app"}'
+            value: 0.9
+      - expr: namespace_workload_container:container_memory_working_set_bytes:quantile95_1d{workload="cool"}
+        eval_time: 3h
+        exp_samples:
+          - labels: 'namespace_workload_container:container_memory_working_set_bytes:quantile95_1d{namespace="apps", workload="cool", workload_type="statefulset", container="app"}'
+            value: 50
+
+  - name: OOM kill
+    interval: 1m
+    input_series:
+      - series: namespace_workload_pod:kube_pod_owner:relabel{namespace="apps", pod="api-abc-1", workload="api", workload_type="deployment"}
+        values: 1x180
+      - series: kube_pod_container_status_restarts_total{job="kube-state-metrics", namespace="apps", pod="api-abc-1", container="api"}
+        values: 0x90 1x90
+      - series: kube_pod_container_status_last_terminated_reason{job="kube-state-metrics", namespace="apps", pod="api-abc-1", container="api", reason="OOMKilled"}
+        values: _x90 1x90
+    promql_expr_test:
+      - expr: namespace_workload_container:kube_pod_container_oom_kills:increase1h
+        eval_time: 2h
+        exp_samples:
+          - labels: 'namespace_workload_container:kube_pod_container_oom_kills:increase1h{namespace="apps", workload="api", workload_type="deployment", container="api"}'
+            value: 1
+      # Nothing in the hour before the kill.
+      - expr: namespace_workload_container:kube_pod_container_oom_kills:increase1h
+        eval_time: 1h
+        exp_samples: []
+
+  - name: replaced pod keeps one series
+    interval: 1m
+    input_series:
+      - series: namespace_workload_pod:kube_pod_owner:relabel{namespace="apps", pod="web-abc-1", workload="web", workload_type="deployment"}
+        values: 1x60 stale
+      - series: namespace_workload_pod:kube_pod_owner:relabel{namespace="apps", pod="web-abc-2", workload="web", workload_type="deployment"}
+        values: _x61 1x120
+      - series: container_memory_working_set_bytes{job="kubelet", metrics_path="/metrics/cadvisor", image="x", namespace="apps", pod="web-abc-1", container="web"}
+        values: 40x60 stale
+      - series: container_memory_working_set_bytes{job="kubelet", metrics_path="/metrics/cadvisor", image="x", namespace="apps", pod="web-abc-2", container="web"}
+        values: _x61 60x120
+    promql_expr_test:
+      - expr: namespace_workload_container:container_memory_working_set_bytes:max_1d
+        eval_time: 3h
+        exp_samples:
+          - labels: 'namespace_workload_container:container_memory_working_set_bytes:max_1d{namespace="apps", workload="web", workload_type="deployment", container="web"}'
+            value: 60

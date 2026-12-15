@@ -1,0 +1,47 @@
+# Memory use per owning workload and container, so a replaced pod's history carries on.
+# The owner mapping is kube-prometheus-stack's namespace_workload_pod:kube_pod_owner:relabel.
+# Tested by workload-memory-rules.test.yml through checks.prometheus-rules.
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: workload-memory
+spec:
+  groups:
+    - name: workload-memory
+      rules:
+        - record: namespace_workload_container:container_memory_working_set_bytes:max
+          expr: |
+            max by (namespace, workload, workload_type, container) (
+              container_memory_working_set_bytes{job="kubelet", metrics_path="/metrics/cadvisor", container!="", image!=""}
+              * on (namespace, pod) group_left (workload, workload_type)
+              namespace_workload_pod:kube_pod_owner:relabel
+            )
+        - record: namespace_workload_container:kube_pod_container_resource_limits_memory_bytes:max
+          expr: |
+            max by (namespace, workload, workload_type, container) (
+              kube_pod_container_resource_limits{job="kube-state-metrics", resource="memory"}
+              * on (namespace, pod) group_left (workload, workload_type)
+              namespace_workload_pod:kube_pod_owner:relabel
+            )
+    # Hourly, over the trailing day. The longterm Prometheus federates these and keeps them 90 days.
+    - name: workload-memory-daily
+      interval: 1h
+      rules:
+        - record: namespace_workload_container:container_memory_working_set_bytes:quantile95_1d
+          expr: quantile_over_time(0.95, namespace_workload_container:container_memory_working_set_bytes:max[1d])
+        - record: namespace_workload_container:container_memory_working_set_bytes:max_1d
+          expr: max_over_time(namespace_workload_container:container_memory_working_set_bytes:max[1d])
+        - record: namespace_workload_container:kube_pod_container_resource_limits_memory_bytes:max_1d
+          expr: max_over_time(namespace_workload_container:kube_pod_container_resource_limits_memory_bytes:max[1d])
+        # A restart counts as an OOM kill when the container's last termination was one.
+        - record: namespace_workload_container:kube_pod_container_oom_kills:increase1h
+          expr: |
+            round(sum by (namespace, workload, workload_type, container) (
+              (
+                increase(kube_pod_container_status_restarts_total{job="kube-state-metrics"}[1h]) > 0
+                and on (namespace, pod, container)
+                kube_pod_container_status_last_terminated_reason{job="kube-state-metrics", reason="OOMKilled"} == 1
+              )
+              * on (namespace, pod) group_left (workload, workload_type)
+              namespace_workload_pod:kube_pod_owner:relabel
+            ))
