@@ -1,0 +1,104 @@
+# promtool test rules, run by checks.prometheus-rules against the PrometheusRules' specs.
+rule_files:
+  - workload-memory-rules.yml
+  - workload-requests-rules.yml
+evaluation_interval: 1m
+tests:
+  - name: request against 14-day p95
+    interval: 1m
+    input_series:
+      - series: namespace_workload_pod:kube_pod_owner:relabel{namespace="apps", pod="big-0", workload="big", workload_type="statefulset"}
+        values: 1x180
+      - series: namespace_workload_pod:kube_pod_owner:relabel{namespace="apps", pod="fit-0", workload="fit", workload_type="statefulset"}
+        values: 1x180
+      # 0.1 cores each.
+      - series: container_cpu_usage_seconds_total{job="kubelet", metrics_path="/metrics/cadvisor", image="x", namespace="apps", pod="big-0", container="app"}
+        values: 0+6x180
+      - series: container_cpu_usage_seconds_total{job="kubelet", metrics_path="/metrics/cadvisor", image="x", namespace="apps", pod="fit-0", container="app"}
+        values: 0+6x180
+      - series: container_memory_working_set_bytes{job="kubelet", metrics_path="/metrics/cadvisor", image="x", namespace="apps", pod="big-0", container="app"}
+        values: 100000000x180
+      - series: container_memory_working_set_bytes{job="kubelet", metrics_path="/metrics/cadvisor", image="x", namespace="apps", pod="fit-0", container="app"}
+        values: 100000000x180
+      - series: kube_pod_container_resource_requests{job="kube-state-metrics", resource="cpu", unit="core", namespace="apps", pod="big-0", container="app"}
+        values: 0.4x180
+      - series: kube_pod_container_resource_requests{job="kube-state-metrics", resource="cpu", unit="core", namespace="apps", pod="fit-0", container="app"}
+        values: 0.2x180
+      - series: kube_pod_container_resource_requests{job="kube-state-metrics", resource="memory", unit="byte", namespace="apps", pod="big-0", container="app"}
+        values: 400000000x180
+      - series: kube_pod_container_resource_requests{job="kube-state-metrics", resource="memory", unit="byte", namespace="apps", pod="fit-0", container="app"}
+        values: 200000000x180
+    promql_expr_test:
+      # The dashboard's CPU panel.
+      - expr: |
+          namespace_workload_container:kube_pod_container_resource_requests:max{resource="cpu"}
+          / on (namespace, workload, workload_type, container)
+          last_over_time(namespace_workload_container:container_cpu_usage_seconds_total:quantile95_14d[1h])
+          > 3
+          and on (namespace, workload, workload_type, container)
+          namespace_workload_container:kube_pod_container_resource_requests:max{resource="cpu"} > 0.01
+        eval_time: 3h
+        exp_samples:
+          - labels: '{namespace="apps", workload="big", workload_type="statefulset", container="app"}'
+            value: 4
+      # The dashboard's memory panel.
+      - expr: |
+          namespace_workload_container:kube_pod_container_resource_requests:max{resource="memory"}
+          / on (namespace, workload, workload_type, container)
+          last_over_time(namespace_workload_container:container_memory_working_set_bytes:quantile95_14d[1h])
+          > 3
+          and on (namespace, workload, workload_type, container)
+          namespace_workload_container:kube_pod_container_resource_requests:max{resource="memory"} > 33554432
+        eval_time: 3h
+        exp_samples:
+          - labels: '{namespace="apps", workload="big", workload_type="statefulset", container="app"}'
+            value: 4
+
+  - name: request at the floor is not flagged
+    interval: 1m
+    input_series:
+      - series: namespace_workload_pod:kube_pod_owner:relabel{namespace="apps", pod="idle-0", workload="idle", workload_type="statefulset"}
+        values: 1x180
+      - series: container_cpu_usage_seconds_total{job="kubelet", metrics_path="/metrics/cadvisor", image="x", namespace="apps", pod="idle-0", container="app"}
+        values: 0x180
+      - series: kube_pod_container_resource_requests{job="kube-state-metrics", resource="cpu", unit="core", namespace="apps", pod="idle-0", container="app"}
+        values: 0.01x180
+    promql_expr_test:
+      - expr: |
+          namespace_workload_container:kube_pod_container_resource_requests:max{resource="cpu"}
+          / on (namespace, workload, workload_type, container)
+          last_over_time(namespace_workload_container:container_cpu_usage_seconds_total:quantile95_14d[1h])
+          > 3
+          and on (namespace, workload, workload_type, container)
+          namespace_workload_container:kube_pod_container_resource_requests:max{resource="cpu"} > 0.01
+        eval_time: 3h
+        exp_samples: []
+
+  - name: missing requests
+    interval: 1m
+    input_series:
+      - series: namespace_workload_pod:kube_pod_owner:relabel{namespace="apps", pod="api-abc-1", workload="api", workload_type="deployment"}
+        values: 1x10
+      - series: kube_pod_container_info{job="kube-state-metrics", namespace="apps", pod="api-abc-1", container="api", image="x"}
+        values: 1x10
+      - series: kube_pod_container_resource_requests{job="kube-state-metrics", resource="cpu", unit="core", namespace="apps", pod="api-abc-1", container="api"}
+        values: 0.1x10
+      - series: kube_pod_container_resource_requests{job="kube-state-metrics", resource="memory", unit="byte", namespace="apps", pod="api-abc-1", container="api"}
+        values: 100000000x10
+      # A chart's sidecar with only a CPU request, and an init container with none.
+      - series: kube_pod_container_info{job="kube-state-metrics", namespace="apps", pod="api-abc-1", container="sidecar", image="x"}
+        values: 1x10
+      - series: kube_pod_container_resource_requests{job="kube-state-metrics", resource="cpu", unit="core", namespace="apps", pod="api-abc-1", container="sidecar"}
+        values: 0.01x10
+      - series: kube_pod_init_container_info{job="kube-state-metrics", namespace="apps", pod="api-abc-1", container="init", image="x"}
+        values: 1x10
+    promql_expr_test:
+      - expr: namespace_workload_container:kube_pod_container_resource_requests:missing
+        eval_time: 5m
+        exp_samples:
+          - labels: 'namespace_workload_container:kube_pod_container_resource_requests:missing{namespace="apps", workload="api", workload_type="deployment", container="sidecar", resource="memory"}'
+            value: 1
+          - labels: 'namespace_workload_container:kube_pod_container_resource_requests:missing{namespace="apps", workload="api", workload_type="deployment", container="init", resource="cpu"}'
+            value: 1
+          - labels: 'namespace_workload_container:kube_pod_container_resource_requests:missing{namespace="apps", workload="api", workload_type="deployment", container="init", resource="memory"}'
+            value: 1
