@@ -99,9 +99,10 @@ There is one pattern rule per top-level manifest directory rather than a bare `%
   Requests are floored at 10m CPU and 32Mi; memory limits sit at two to three times the observed peak.
   How the rest is set depends on whether the workload is Interactive or Batch, as `CONTEXT.md` defines them.
   A pod template opts into Interactive with the label `thecluster.io/workload: interactive`, and anything without it is Batch.
-  An Interactive workload requests the burst it must always get, since CPU shares under contention follow requests.
-  A Batch workload requests measured steady-state usage rounded up, and keeps a CPU limit, so throttling it is how an Interactive neighbour wins.
-  Whatever its kind, a workload holding a leader lease or serving a dataplane omits the CPU limit.
+  The label marks the kind and sets nothing itself, so the requests and limits below still have to be written.
+  An Interactive workload requests the CPU and memory burst it must always get, since CPU shares under contention follow requests, and omits the CPU limit.
+  A Batch workload requests measured steady-state usage rounded up, and keeps a CPU limit, so it cannot become a noisy neighbour.
+  Interactive or Batch, a workload holding a leader lease or serving a dataplane omits the CPU limit.
   Setting a limit without a request is a trap: Kubernetes copies the limit into the request, and the workload reserves its ceiling.
 
 Container resources deserve their own note, because a chart is not evidence that they are set.
