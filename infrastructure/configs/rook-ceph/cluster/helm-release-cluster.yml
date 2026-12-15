@@ -83,9 +83,7 @@ spec:
           # with the 7-day interval as it is. high_recovery_ops is for a recovery
           # only, and left set it put background work ahead of clients.
           osd_mclock_profile: high_client_ops
-          # Unset, Ceph derives the target from 0.8 of the pod's memory limit, so
-          # raising the limits for headroom would grow every cache with them.
-          # This is what the 4Gi limit gave. apollo overrides it per host.
+          # Unset, Ceph uses 0.8 of the memory limit. apollo overrides it per host.
           osd_memory_target: "3435973836"
       mon:
         # https://github.com/rook/rook/blob/0a1dd5e9e619481432cc66347a45072178ca0b48/deploy/examples/cluster.yaml#L51-L52
@@ -99,12 +97,8 @@ spec:
           - name: rook
             enabled: true
       removeOSDsIfOutAndSafeToRemove: true
-      # Sized from 14 days of usage to 2026-12-15, by the rule in AGENTS.md.
-      # The mgr, mons and OSDs serve the dataplane, so they have no CPU limit;
-      # the helpers below them are Batch and keep one.
-      # Rook gives each daemon's init containers the daemon's own resources.
-      # An osd-<class> key beats a node's resources, so only classes that live on
-      # one node have a key: ssd is zeus's, nvme is apollo's.
+      # An osd-<class> key overrides a node's resources, so only single-node
+      # classes get one.
       resources:
         mgr:
           requests:
@@ -118,7 +112,6 @@ spec:
             memory: 1Gi
           limits:
             memory: 2Gi
-        # The hdd OSDs on gaea and zeus.
         osd:
           requests:
             cpu: 350m
@@ -137,8 +130,7 @@ spec:
             memory: 3Gi
           limits:
             memory: 5Gi
-        # Samples are sparse for a job this short, and the chart warns that an OOM
-        # kill here blocks the OSD, so the limit is generous.
+        # An OOM kill here blocks the OSD.
         prepareosd:
           requests:
             cpu: 150m
@@ -153,9 +145,7 @@ spec:
           limits:
             cpu: 100m
             memory: 64Mi
-        # One key sizes every node's exporter, and its CPU use ranges from 1m on
-        # vrk8s1 to 150m on gaea. A request above 10m would show the quiet ones as
-        # over-reserved, so gaea's exporter runs on its limit instead.
+        # One key covers every node, and most exporters idle near 1m.
         exporter:
           requests:
             cpu: 10m
@@ -163,7 +153,6 @@ spec:
           limits:
             cpu: "1"
             memory: 64Mi
-        # The log collector is an idle logrotate loop.
         logcollector:
           requests:
             cpu: 10m
@@ -225,7 +214,7 @@ spec:
           # unschedulable on its 31.2 GiB. osd_memory_target must stay under the limit:
           #   ceph config set osd/host:apollo osd_memory_target 2147483648
           # Needs UnstoppableMango/nixos#377, which drops apollo's CI role.
-          # Its nvme OSDs take the osd-nvme resources instead; keep both requests at 3Gi.
+          # Keep the memory request in sync with osd-nvme.
           - name: apollo
             resources:
               requests:
@@ -245,7 +234,6 @@ spec:
         enabled: false
     toolbox:
       enabled: true
-      # Merged into the chart's default resources.
       resources:
         requests:
           cpu: 50m

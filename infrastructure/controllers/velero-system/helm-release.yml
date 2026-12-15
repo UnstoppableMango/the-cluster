@@ -93,8 +93,6 @@ spec:
       backupStorageLocation: []
       volumeSnapshotLocation: []
       defaultBackupStorageLocation: thecluster
-      # Maintenance jobs run kopia over one repository each. Their largest peak in
-      # 14 days to 2026-12-15 was 317MB, on the media repository.
       repositoryMaintenanceJob:
         repositoryConfigData:
           global:

@@ -1,6 +1,4 @@
 # A data mover pod only finds a node agent on the nodes the DaemonSet runs on.
-# Its largest peak in 14 days to 2026-12-15 was 2.1GB and 1.2 cores, on a
-# thecluster-daily backup.
 apiVersion: v1
 kind: ConfigMap
 metadata:

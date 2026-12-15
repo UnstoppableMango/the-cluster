@@ -67,9 +67,6 @@ spec:
       #     -o custom-columns='NAME:.metadata.name,C:.spec.containers[*].name' \
       #     | grep csi
       #   kubectl -n rook-ceph get drivers.csi.ceph.io -o jsonpath='{range .items[*]}{.metadata.name}{"\n"}{.spec.controllerPlugin.resources}{"\n"}{.spec.nodePlugin.resources}{"\n"}{end}'
-      # Sized from 14 days of usage to 2026-12-15, by the rule in AGENTS.md.
-      # The controller plugins elect a leader and the node plugins serve the
-      # dataplane, so no CSI container has a CPU limit.
       csiRBDProvisionerResource: |
         - name: csi-provisioner
           resource:
@@ -134,7 +131,7 @@ spec:
           resource:
             requests: {memory: 128Mi, cpu: 20m}
             limits: {memory: 256Mi}
-    # The CSI operator elects a leader; null drops the chart's CPU limit.
+    # null drops the chart's CPU limit.
     ceph-csi-operator:
       controllerManager:
         manager:
@@ -147,7 +144,6 @@ spec:
     # Off for memory on the smaller nodes.
     enableDiscoveryDaemon: false
     env: {}
-    # The operator elects a leader, so it has no CPU limit.
     resources:
       limits:
         memory: 512Mi

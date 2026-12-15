@@ -5,7 +5,6 @@ metadata:
   namespace: bitwarden
 spec:
   instances: 1
-  # No CPU limit: Postgres serves the app's dataplane.
   resources:
     requests:
       cpu: 100m
