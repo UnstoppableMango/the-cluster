@@ -62,7 +62,7 @@ let
     name = "cloudnative-pg";
     chart = downloadFluxHelmChart {
       releaseNamespace = "cnpg-system";
-      chartHash = "sha256-bAXSXQ4UWe2v8eXtUcYbc+LFv5FUpV4vd5vkLVID/Lk=";
+      chartHash = "sha256-D9yTQtX2760EGI2pER91AaVtvy6GyUL1O1tF0fjoVsA=";
     };
     includeCRDs = true;
   };
