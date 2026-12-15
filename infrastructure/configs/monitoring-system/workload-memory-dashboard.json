@@ -1,5 +1,5 @@
 {
-	"title": "Workload resources",
+	"title": "Workload right-sizing",
 	"uid": "workload-memory",
 	"tags": ["right-sizing"],
 	"time": { "from": "now-30d", "to": "now" },
@@ -39,10 +39,64 @@
 			]
 		},
 		{
+			"title": "CPU request above 3x the 14-day p95",
+			"description": "Request over the 14-day p95 of use. Requests at the 10m floor are left out.",
+			"type": "table",
+			"gridPos": { "x": 0, "y": 22, "w": 12, "h": 10 },
+			"datasource": { "type": "prometheus", "uid": "prometheus" },
+			"targets": [
+				{
+					"refId": "A",
+					"expr": "namespace_workload_container:kube_pod_container_resource_requests:max{resource=\"cpu\"}\n/ on (namespace, workload, workload_type, container)\nlast_over_time(namespace_workload_container:container_cpu_usage_seconds_total:quantile95_14d[1h])\n> 3\nand on (namespace, workload, workload_type, container)\nnamespace_workload_container:kube_pod_container_resource_requests:max{resource=\"cpu\"} > 0.01",
+					"instant": true,
+					"format": "table"
+				}
+			],
+			"transformations": [
+				{ "id": "organize", "options": { "excludeByName": { "Time": true }, "renameByName": { "Value": "Request / p95" } } }
+			]
+		},
+		{
+			"title": "Memory request above 3x the 14-day p95",
+			"description": "Request over the 14-day p95 of the working set. Requests at the 32Mi floor are left out.",
+			"type": "table",
+			"gridPos": { "x": 12, "y": 22, "w": 12, "h": 10 },
+			"datasource": { "type": "prometheus", "uid": "prometheus" },
+			"targets": [
+				{
+					"refId": "A",
+					"expr": "namespace_workload_container:kube_pod_container_resource_requests:max{resource=\"memory\"}\n/ on (namespace, workload, workload_type, container)\nlast_over_time(namespace_workload_container:container_memory_working_set_bytes:quantile95_14d[1h])\n> 3\nand on (namespace, workload, workload_type, container)\nnamespace_workload_container:kube_pod_container_resource_requests:max{resource=\"memory\"} > 33554432",
+					"instant": true,
+					"format": "table"
+				}
+			],
+			"transformations": [
+				{ "id": "organize", "options": { "excludeByName": { "Time": true }, "renameByName": { "Value": "Request / p95" } } }
+			]
+		},
+		{
+			"title": "Containers with no request",
+			"description": "Every container, init container included, missing a CPU or memory request.",
+			"type": "table",
+			"gridPos": { "x": 0, "y": 32, "w": 24, "h": 10 },
+			"datasource": { "type": "prometheus", "uid": "prometheus" },
+			"targets": [
+				{
+					"refId": "A",
+					"expr": "namespace_workload_container:kube_pod_container_resource_requests:missing",
+					"instant": true,
+					"format": "table"
+				}
+			],
+			"transformations": [
+				{ "id": "organize", "options": { "excludeByName": { "Time": true, "Value": true } } }
+			]
+		},
+		{
 			"title": "Interactive containers throttled in over 10% of CPU periods",
 			"description": "Each point is the share of CFS periods the container was throttled in over an hour. Only containers labelled thecluster.io/workload: interactive are drawn; Batch is expected to hit its limit. Only a container with a CPU limit is ever throttled.",
 			"type": "timeseries",
-			"gridPos": { "x": 0, "y": 22, "w": 24, "h": 12 },
+			"gridPos": { "x": 0, "y": 42, "w": 24, "h": 12 },
 			"datasource": { "type": "prometheus", "uid": "prometheus-longterm" },
 			"fieldConfig": { "defaults": { "unit": "percentunit", "min": 0.1 } },
 			"targets": [

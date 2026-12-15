@@ -4,6 +4,7 @@ namespace: monitoring
 resources:
   - workload-memory-rules.yml
   - workload-cpu-rules.yml
+  - workload-requests-rules.yml
   - longterm-prometheus.yml
 configMapGenerator:
   - name: workload-memory-dashboard

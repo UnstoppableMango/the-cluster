@@ -1,0 +1,50 @@
+# Requests against use, per owning workload and container, init containers included.
+# Tested by workload-requests-rules.test.yml through checks.prometheus-rules.
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: workload-requests
+spec:
+  groups:
+    - name: workload-requests
+      rules:
+        - record: namespace_workload_container:container_cpu_usage_seconds_total:max_rate5m
+          expr: |
+            max by (namespace, workload, workload_type, container) (
+              rate(container_cpu_usage_seconds_total{job="kubelet", metrics_path="/metrics/cadvisor", container!="", image!=""}[5m])
+              * on (namespace, pod) group_left (workload, workload_type)
+              namespace_workload_pod:kube_pod_owner:relabel
+            )
+        - record: namespace_workload_container:kube_pod_container_resource_requests:max
+          expr: |
+            max by (namespace, workload, workload_type, container, resource) (
+              (
+                kube_pod_container_resource_requests{job="kube-state-metrics", resource=~"cpu|memory"}
+                or kube_pod_init_container_resource_requests{job="kube-state-metrics", resource=~"cpu|memory"}
+              )
+              * on (namespace, pod) group_left (workload, workload_type)
+              namespace_workload_pod:kube_pod_owner:relabel
+            )
+        # One series per container and resource it declares no request for.
+        - record: namespace_workload_container:kube_pod_container_resource_requests:missing
+          expr: |
+            max by (namespace, workload, workload_type, container, resource) (
+              (
+                (
+                  label_replace(kube_pod_container_info{job="kube-state-metrics"} or kube_pod_init_container_info{job="kube-state-metrics"}, "resource", "cpu", "", "")
+                  or label_replace(kube_pod_container_info{job="kube-state-metrics"} or kube_pod_init_container_info{job="kube-state-metrics"}, "resource", "memory", "", "")
+                )
+                unless on (namespace, pod, container, resource)
+                (kube_pod_container_resource_requests{job="kube-state-metrics"} or kube_pod_init_container_resource_requests{job="kube-state-metrics"})
+              )
+              * on (namespace, pod) group_left (workload, workload_type)
+              namespace_workload_pod:kube_pod_owner:relabel
+            )
+    # Raw retention is 15 days, so the main Prometheus holds the whole window.
+    - name: workload-requests-14d
+      interval: 1h
+      rules:
+        - record: namespace_workload_container:container_cpu_usage_seconds_total:quantile95_14d
+          expr: quantile_over_time(0.95, namespace_workload_container:container_cpu_usage_seconds_total:max_rate5m[14d])
+        - record: namespace_workload_container:container_memory_working_set_bytes:quantile95_14d
+          expr: quantile_over_time(0.95, namespace_workload_container:container_memory_working_set_bytes:max[14d])
