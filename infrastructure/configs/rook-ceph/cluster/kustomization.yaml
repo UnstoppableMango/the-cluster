@@ -4,4 +4,3 @@ resources:
   - mon-secret-sealed.yml
   - network-attachment-definition.yml
   - helm-release-cluster.yml
-  - cmd-proxy-resources.yml
