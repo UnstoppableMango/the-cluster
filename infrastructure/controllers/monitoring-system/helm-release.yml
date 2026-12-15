@@ -33,6 +33,9 @@ spec:
         server:
           # Keycloak only redirects back to the public host.
           root_url: https://prom.thecluster.io
+        dashboards:
+          # Kubernetes / Compute Resources / Cluster, as the dashboard sidecar writes it.
+          default_home_dashboard_path: /tmp/dashboards/k8s-resources-cluster.json
         auth:
           # Matches users created through Dex to their Keycloak login. Keycloak only
           # issues tokens for users declared in UnstoppableMango/iam, so the email is
