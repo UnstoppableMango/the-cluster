@@ -2,7 +2,7 @@
 
 rosequartz has two NVIDIA GPUs, one per node:
 
-| Node   | GPU                                  | Driver                              | Consumer          |
+| Node   | GPU                                  | Driver                              | Holder            |
 | ------ | ------------------------------------ | ----------------------------------- | ----------------- |
 | apollo | GeForce GTX 1060 6GB (GP106, Pascal) | proprietary, 580 branch             | none              |
 | vrk8s1 | GeForce RTX 2080 Ti (TU102, Turing)  | open kernel module, nixpkgs default | Plex's transcoder |
@@ -34,9 +34,9 @@ There is no time-slicing, so one pod at a time holds each GPU.
 
 ## Plex
 
-Plex (`apps/media/plex-helm-release.yml`) holds vrk8s1's 2080 Ti for hardware transcoding, pinned to vrk8s1 by hostname.
-The chart's `pms.gpu.nvidia.enabled` adds the `nvidia.com/gpu` limit and sets `NVIDIA_DRIVER_CAPABILITIES` to include `video`, which NVENC and NVDEC need.
-It also sets `NVIDIA_VISIBLE_DEVICES` to `all`, which is the same single card on vrk8s1.
+Plex (`apps/media/plex-helm-release.yml`) holds vrk8s1's 2080 Ti for hardware transcoding.
+The chart's `pms.gpu.nvidia.enabled` adds the `nvidia.com/gpu` limit and the `video` driver capability NVENC and NVDEC need.
+It also sets `NVIDIA_VISIBLE_DEVICES=all`, overriding the device plugin's UUID, which is harmless only while vrk8s1 has one card.
 A transcode the GPU handles shows `(hw)` beside it in Plex's dashboard.
 
 ## Node configuration
