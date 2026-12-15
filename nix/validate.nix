@@ -1,12 +1,12 @@
 { pkgs }:
 let
   fluxOperatorSchemas = pkgs.fetchurl {
-    url = "https://github.com/controlplaneio-fluxcd/flux-operator/releases/download/v0.64.1/crd-schemas.tar.gz";
+    url = "https://github.com/controlplaneio-fluxcd/flux-operator/releases/download/v0.65.0/crd-schemas.tar.gz";
     hash = "sha256-ggsDdElMkWVhCTQHbr9ETK9DWhzzpr3YdY5ezr+Zsrs=";
   };
   flux2Schemas = pkgs.fetchurl {
-    url = "https://github.com/fluxcd/flux2/releases/download/v2.10.1/crd-schemas.tar.gz";
-    hash = "sha256-INuQBZ+U1DQWneJ5460c06Q3jGiO4sImDy7D18qxy+U=";
+    url = "https://github.com/fluxcd/flux2/releases/download/v2.10.2/crd-schemas.tar.gz";
+    hash = "sha256-e+vcnt6eZKsGs26H6jucrn9PeEFoDoxYU9uYRbEn3Ms=";
   };
   # https://github.com/fluxcd/flux2-kustomize-helm-example/blob/main/scripts/validate.sh#L95C1-L100
   crdSchemas = pkgs.runCommand "flux-crd-schemas" { } ''
