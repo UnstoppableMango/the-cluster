@@ -30,11 +30,13 @@ The class also schedules the pod onto a GPU node, through its `nvidia.com/gpu.pr
 
 apollo's 580 branch is the last to support Pascal, and CUDA 13 dropped Pascal as a target, so images for apollo must be built against CUDA 12.
 
-There is no time-slicing, so one pod at a time holds each GPU.
+A GPU goes to one pod at a time, except on nodes labeled `nvidia.com/device-plugin.config=time-sliced`.
+There the device plugin advertises each GPU twice, and two pods share it with no memory isolation.
+vrk8s1 is labeled, so Plex and one other GPU pod can run on the 2080 Ti together.
 
 ## Plex
 
-Plex (`apps/media/plex-helm-release.yml`) holds vrk8s1's 2080 Ti for hardware transcoding.
+Plex (`apps/media/plex-helm-release.yml`) takes one of vrk8s1's two 2080 Ti slots for hardware transcoding.
 The chart's `pms.gpu.nvidia.enabled` adds the `nvidia.com/gpu` limit and the `video` driver capability NVENC and NVDEC need.
 It also sets `NVIDIA_VISIBLE_DEVICES=all`, overriding the device plugin's UUID, which is harmless only while vrk8s1 has one card.
 A transcode the GPU handles shows `(hw)` beside it in Plex's dashboard.
