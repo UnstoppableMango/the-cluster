@@ -23,7 +23,7 @@ spec:
             kind: Deployment
             replicas: 1
             # renovate: datasource=docker depName=cloudflare/cloudflared
-            version: 2026.11.2
+            version: 2026.12.0
   envoy:
     replicas: 1
     serviceType: ClusterIP
