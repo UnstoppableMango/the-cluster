@@ -38,7 +38,7 @@ spec:
             # Nixery caches builds only for a full commit hash, and ignores the image tag.
             # See docs/adr/0001-nixery.md.
             - name: NIXERY_CHANNEL
-              value: a349d4b3ce421fa2a68b233bf13609665ebf0884
+              value: 23bf3288d87fd6d46b0f2ef6e7050b770839f5d6
             - name: PORT
               value: "8080"
             # Upstream's 60s is too short for a cold nixpkgs evaluation.
