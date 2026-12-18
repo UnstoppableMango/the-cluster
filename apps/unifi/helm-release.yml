@@ -27,10 +27,11 @@ spec:
       accessModes: [ReadWriteOncePod]
     resources:
       requests:
-        cpu: 200m
-        memory: 1Gi
+        cpu: 40m
+        memory: 1920Mi
       limits:
-        memory: 3Gi
+        cpu: 4500m
+        memory: 5Gi
     mongodb:
       # mongo-certificate.yml issues the certificate, and its CombinedPEM
       # output format lands beside the others in the same secret.
@@ -42,10 +43,11 @@ spec:
         accessModes: [ReadWriteOncePod]
       resources:
         requests:
-          cpu: 100m
+          cpu: 250m
           memory: 512Mi
         limits:
-          memory: 2Gi
+          cpu: 1500m
+          memory: 1536Mi
     # The web UI serves self-signed TLS on 8443, so it skips the nginx Gateway.
     # UniFi devices on VLAN 1 reach 8080 and 3478 through pfSense.
     service:

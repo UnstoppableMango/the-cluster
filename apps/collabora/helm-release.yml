@@ -31,6 +31,8 @@ spec:
                       value: "1"
   # https://github.com/CollaboraOnline/online/blob/master/kubernetes/helm/collabora-online/values.yaml
   values:
+    podLabels:
+      thecluster.io/workload: interactive
     fullnameOverride: collabora
     image:
       repository: docker.io/collabora/code
@@ -49,11 +51,11 @@ spec:
         secretName: collabora-admin
         usernameKey: username
         passwordKey: password
-    # TODO: size from measured usage. Memory scales with open documents.
+    # Memory scales with open documents.
     # No CPU limit: rendering is the latency users see.
     resources:
       requests:
-        cpu: 100m
-        memory: 512Mi
+        cpu: 10m
+        memory: 768Mi
       limits:
         memory: 2Gi

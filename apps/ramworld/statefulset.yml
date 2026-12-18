@@ -12,6 +12,7 @@ spec:
   template:
     metadata:
       labels:
+        thecluster.io/workload: interactive
         app.kubernetes.io/name: ramworld
     spec:
       # The tmpfs save directory loses unsynced data on a move, and no Pi has 18Gi.
@@ -71,9 +72,9 @@ spec:
           resources:
             requests:
               cpu: 10m
-              memory: 64Mi
+              memory: 32Mi
             limits:
-              memory: 256Mi
+              memory: 64Mi
           volumeMounts:
             - name: save
               mountPath: /save
@@ -135,11 +136,12 @@ spec:
               containerPort: 8212
               protocol: TCP
           # No CPU limit: throttling drops server ticks.
-          # Requests follow adventureworld's two-player baseline. The limit is its 16Gi
-          # plus the ramdisk, which is charged to the pod.
+          # The CPU request is three times the 14-day p95, the most the right-sizing
+          # dashboard allows. Memory follows adventureworld's two-player baseline, and the
+          # limit is its 16Gi plus the ramdisk, which is charged to the pod.
           resources:
             requests:
-              cpu: "5"
+              cpu: 1250m
               memory: 3Gi
             limits:
               memory: 18Gi

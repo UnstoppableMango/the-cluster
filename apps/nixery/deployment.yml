@@ -60,13 +60,14 @@ spec:
             periodSeconds: 30
           resources:
             requests:
-              cpu: 100m
-              memory: 256Mi
+              cpu: 10m
+              memory: 384Mi
               # Nothing collects substituted paths on the writable layer, so eviction resets
               # the store before the node's disk fills.
               ephemeral-storage: 5Gi
             limits:
-              memory: 4Gi
+              cpu: "1"
+              memory: 1Gi
               ephemeral-storage: 40Gi
           securityContext:
             allowPrivilegeEscalation: false

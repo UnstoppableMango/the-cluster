@@ -15,6 +15,7 @@ spec:
   template:
     metadata:
       labels:
+        thecluster.io/workload: interactive
         app.kubernetes.io/name: anubis
         app.kubernetes.io/instance: keycloak
     spec:
@@ -57,7 +58,7 @@ spec:
               cpu: 10m
               memory: 32Mi
             limits:
-              memory: 128Mi
+              memory: 80Mi
           volumeMounts:
             - name: policy
               mountPath: /etc/anubis

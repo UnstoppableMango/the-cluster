@@ -13,6 +13,17 @@ spec:
       sourceRef:
         kind: HelmRepository
         name: pihole
+  # The chart has no pod labels value.
+  postRenderers:
+    - kustomize:
+        patches:
+          - target:
+              kind: Deployment
+              name: pihole-a
+            patch: |-
+              - op: add
+                path: /spec/template/metadata/labels/thecluster.io~1workload
+                value: interactive
   # https://artifacthub.io/packages/helm/mojo2600/pihole#values
   values:
     replicaCount: 1
@@ -73,11 +84,10 @@ spec:
             app.kubernetes.io/name: pihole
     resources:
       requests:
-        cpu: 50m
-        memory: 64Mi
+        cpu: 15m
+        memory: 144Mi
       limits:
-        cpu: 500m
-        memory: 1Gi
+        memory: 384Mi
     affinity:
       nodeAffinity:
         preferredDuringSchedulingIgnoredDuringExecution:
@@ -107,6 +117,17 @@ spec:
       sourceRef:
         kind: HelmRepository
         name: pihole
+  # The chart has no pod labels value.
+  postRenderers:
+    - kustomize:
+        patches:
+          - target:
+              kind: Deployment
+              name: pihole-b
+            patch: |-
+              - op: add
+                path: /spec/template/metadata/labels/thecluster.io~1workload
+                value: interactive
   # https://artifacthub.io/packages/helm/mojo2600/pihole#values
   values:
     replicaCount: 1
@@ -167,11 +188,10 @@ spec:
             app.kubernetes.io/name: pihole
     resources:
       requests:
-        cpu: 50m
-        memory: 64Mi
+        cpu: 15m
+        memory: 144Mi
       limits:
-        cpu: 500m
-        memory: 1Gi
+        memory: 384Mi
     affinity:
       nodeAffinity:
         preferredDuringSchedulingIgnoredDuringExecution:

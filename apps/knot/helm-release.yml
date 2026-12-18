@@ -15,6 +15,17 @@ spec:
       sourceRef:
         kind: HelmRepository
         name: unmango-charts
+  # The chart has no pod labels value.
+  postRenderers:
+    - kustomize:
+        patches:
+          - target:
+              kind: StatefulSet
+              name: knot
+            patch: |-
+              - op: add
+                path: /spec/template/metadata/labels/thecluster.io~1workload
+                value: interactive
   values:
     # The identity is did:web:<hostname>, fixed once registered on the appview.
     hostname: knot.thecluster.io
@@ -42,7 +53,7 @@ spec:
       enabled: false
     resources:
       requests:
-        cpu: 50m
-        memory: 128Mi
+        cpu: 10m
+        memory: 32Mi
       limits:
-        memory: 512Mi
+        memory: 64Mi

@@ -13,6 +13,8 @@ spec:
     name: pds
   # https://github.com/santisbon/pds/blob/main/charts/pds/values.yaml
   values:
+    podLabels:
+      thecluster.io/workload: interactive
     fullnameOverride: pds
     image:
       # Upstream's only immutable tags are sha-<commit>. This is v0.4.5037.
@@ -39,10 +41,10 @@ spec:
       enabled: false
     resources:
       requests:
-        cpu: 50m
-        memory: 192Mi
+        cpu: 10m
+        memory: 176Mi
       limits:
-        memory: 512Mi
+        memory: 448Mi
   postRenderers:
     - kustomize:
         patches:

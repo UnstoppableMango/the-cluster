@@ -6,10 +6,11 @@ image:
 service:
   port: 6379
 
+podLabels: {}
+
 resources:
   requests:
-    cpu: 50m
-    memory: 64Mi
+    cpu: 10m
+    memory: 48Mi
   limits:
-    cpu: 250m
-    memory: 256Mi
+    memory: 96Mi

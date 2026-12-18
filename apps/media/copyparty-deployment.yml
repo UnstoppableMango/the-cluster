@@ -12,6 +12,7 @@ spec:
   template:
     metadata:
       labels:
+        thecluster.io/workload: interactive
         app.kubernetes.io/name: copyparty
     spec:
       containers:
@@ -51,11 +52,10 @@ spec:
               readOnly: true
           resources:
             requests:
-              cpu: 300m
-              memory: 128Mi
+              cpu: 10m
+              memory: 80Mi
             limits:
-              cpu: "1"
-              memory: 512Mi
+              memory: 192Mi
       volumes:
         - name: config
           configMap:

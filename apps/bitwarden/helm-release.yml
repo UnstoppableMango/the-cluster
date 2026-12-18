@@ -64,6 +64,10 @@ spec:
     # container cannot read the root-owned key.
     _postgresSecurityContext: &postgresSecurityContext
       fsGroup: 1000
+    # Every component is Interactive. Their limits null the chart's CPU limits, which
+    # throttled each for a fifth to three fifths of its busiest hour.
+    _interactive: &interactive
+      thecluster.io/workload: interactive
     component:
       # For postgres the chart renders empty db-migrator Jobs, so this runs the migrations.
       admin:
@@ -71,26 +75,66 @@ spec:
         extraVolumes: [*postgresVolume]
         extraVolumeMounts: [*postgresMount]
         podSecurityContext: *postgresSecurityContext
+        podLabels: *interactive
+        resources:
+          requests:
+            cpu: 10m
+            memory: 160Mi
+          limits:
+            cpu: null
+            memory: 384Mi
       api:
         extraEnv: [*postgresConnection]
         extraVolumes: [*postgresVolume]
         extraVolumeMounts: [*postgresMount]
         podSecurityContext: *postgresSecurityContext
+        podLabels: *interactive
+        resources:
+          requests:
+            cpu: 10m
+            memory: 272Mi
+          limits:
+            cpu: null
+            memory: 640Mi
       events:
         extraEnv: [*postgresConnection]
         extraVolumes: [*postgresVolume]
         extraVolumeMounts: [*postgresMount]
         podSecurityContext: *postgresSecurityContext
+        podLabels: *interactive
+        resources:
+          requests:
+            cpu: 10m
+            memory: 80Mi
+          limits:
+            cpu: null
+            memory: 192Mi
       identity:
         extraEnv: [*postgresConnection]
         extraVolumes: [*postgresVolume]
         extraVolumeMounts: [*postgresMount]
         podSecurityContext: *postgresSecurityContext
+        podLabels: *interactive
+        resources:
+          requests:
+            cpu: 10m
+            memory: 176Mi
+          limits:
+            cpu: null
+            memory: 448Mi
       notifications:
         extraEnv: [*postgresConnection]
         extraVolumes: [*postgresVolume]
         extraVolumeMounts: [*postgresMount]
         podSecurityContext: *postgresSecurityContext
+        podLabels: *interactive
+        resources:
+          requests:
+            cpu: 15m
+            memory: 64Mi
+          limits:
+            cpu: null
+            memory: 128Mi
       scim:
         extraEnv: [*postgresConnection]
         extraVolumes: [*postgresVolume]
@@ -101,6 +145,42 @@ spec:
         extraVolumes: [*postgresVolume]
         extraVolumeMounts: [*postgresMount]
         podSecurityContext: *postgresSecurityContext
+        podLabels: *interactive
+        resources:
+          requests:
+            cpu: 10m
+            memory: 240Mi
+          limits:
+            cpu: null
+            memory: 640Mi
+      attachments:
+        podLabels: *interactive
+        resources:
+          requests:
+            cpu: 10m
+            memory: 80Mi
+          limits:
+            cpu: null
+            memory: 192Mi
+      icons:
+        podLabels: *interactive
+        resources:
+          requests:
+            cpu: 10m
+            memory: 80Mi
+          limits:
+            cpu: null
+            memory: 192Mi
+      web:
+        podLabels: *interactive
+        resources:
+          requests:
+            cpu: 10m
+            memory: 96Mi
+          limits:
+            cpu: null
+            memory: 224Mi
+    # Hooks run for less than a scrape, so none has usage on record.
     jobs:
       setup:
         resources:
@@ -108,7 +188,16 @@ spec:
             cpu: 50m
             memory: 64Mi
           limits:
+            cpu: 500m
             memory: 128Mi
+      cleanup:
+        resources:
+          requests:
+            cpu: 10m
+            memory: 32Mi
+          limits:
+            cpu: 100m
+            memory: 64Mi
   # jobs.setup.resources misses the generate-identity-cert init container.
   postRenderers:
     - kustomize:
@@ -131,4 +220,5 @@ spec:
                             cpu: 50m
                             memory: 64Mi
                           limits:
+                            cpu: 500m
                             memory: 128Mi
