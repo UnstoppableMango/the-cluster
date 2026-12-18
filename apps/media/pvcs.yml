@@ -80,10 +80,9 @@ metadata:
   annotations:
     kustomize.toolkit.fluxcd.io/prune: disabled
 spec:
-  storageClassName: default-cephfs
+  storageClassName: bulk-rwx
   accessModes:
     - ReadWriteMany
-  volumeName: pvc-6a7587dc-d3b6-4ffe-a82b-df6ccffcb124
   resources:
     requests:
       storage: 10Ti

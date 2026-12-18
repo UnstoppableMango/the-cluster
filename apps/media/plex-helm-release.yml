@@ -65,6 +65,7 @@ spec:
         mountPath: /mnt/tv4k
       - name: anime
         mountPath: /mnt/anime
+        subPath: media
       - name: music
         mountPath: /mnt/music
     extraVolumes:
