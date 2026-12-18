@@ -42,6 +42,7 @@ spec:
             - name: anime
               mountPath: /w/anime
               readOnly: true
+              subPath: media
             - name: music
               mountPath: /w/music
               readOnly: true
