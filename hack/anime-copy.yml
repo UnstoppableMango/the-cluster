@@ -1,0 +1,127 @@
+# Copies the anime library off rbd image unsafe-metadata/csi-vol-50007acf-...
+# into the bulk-rwx `anime` claim in media, then verifies the copy (#5022).
+# The image is mounted read-only through its own Retain PV, so deleting this
+# file's objects never touches it.
+#
+# Before merging the PR that moves `anime` to bulk-rwx (a bound claim's class
+# is immutable, so Flux fails until the old claim is gone):
+#
+#   kubectl -n rook-ceph exec deploy/rook-ceph-tools -- ceph df   # record in the PR
+#   flux suspend kustomization apps-media
+#   kubectl -n media scale deploy/copyparty sts/plex-plex-media-server --replicas 0
+#   kubectl -n media delete pvc anime
+#
+# Merge, then let Flux create the new claim and run the copy:
+#
+#   flux resume kustomization apps-media
+#   kubectl -n media scale deploy/copyparty sts/plex-plex-media-server --replicas 1
+#   kubectl apply -f hack/anime-copy.yml
+#   kubectl -n media logs -f job/anime-copy   # record the verify output in the PR
+#
+# The Job fails unless the checksum pass finds no differences and the copy
+# holds 8429 files, the count `find src -type f` gave on the image. Plex shows
+# an empty anime library until it succeeds; scan the library afterwards and
+# check it lists 238 series. Only then:
+#
+#   kubectl delete -f hack/anime-copy.yml
+#   kubectl delete pv pvc-a09d9179-f8f0-4e38-8fe3-0c008de37761 --ignore-not-found
+#   kubectl -n rook-ceph exec deploy/rook-ceph-tools -- rbd rm unsafe-metadata/csi-vol-50007acf-e23a-4474-bb1f-dfb0e9edd900
+#   kubectl delete pv pvc-6a7587dc-d3b6-4ffe-a82b-df6ccffcb124
+#   kubectl -n rook-ceph exec deploy/rook-ceph-tools -- ceph fs subvolume rm replicated csi-vol-7e86bc67-5736-4de0-88d3-5767f95c1a24 csi
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: anime-rbd-source
+spec:
+  capacity:
+    storage: 10Ti
+  accessModes:
+    - ReadWriteOnce
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: ""
+  claimRef:
+    namespace: media
+    name: anime-rbd-source
+  csi:
+    driver: rook-ceph.rbd.csi.ceph.com
+    readOnly: true
+    fsType: ext4
+    volumeHandle: 0001-0009-rook-ceph-0000000000000003-50007acf-e23a-4474-bb1f-dfb0e9edd900
+    nodeStageSecretRef:
+      name: rook-csi-rbd-node
+      namespace: rook-ceph
+    volumeAttributes:
+      clusterID: rook-ceph
+      pool: unsafe-metadata
+      dataPool: unsafe-data
+      journalPool: unsafe-metadata
+      imageName: csi-vol-50007acf-e23a-4474-bb1f-dfb0e9edd900
+      imageFeatures: layering
+      imageFormat: "2"
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: anime-rbd-source
+  namespace: media
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: ""
+  volumeName: anime-rbd-source
+  resources:
+    requests:
+      storage: 10Ti
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: anime-copy
+  namespace: media
+spec:
+  backoffLimit: 0
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: copy
+          image: docker.io/instrumentisto/rsync-ssh:alpine3.23-r3
+          command:
+            - /bin/sh
+            - -c
+            - |
+              set -eu
+              mkdir -p /dst/media /dst/torrents
+              rsync -aH --numeric-ids --info=stats2 /src/src/ /dst/media/
+              echo "== verify"
+              diff="$(rsync -anH --numeric-ids --delete --checksum --itemize-changes /src/src/ /dst/media/)"
+              if [ -n "$diff" ]; then
+                echo "$diff"
+                echo "verification found differences"
+                exit 1
+              fi
+              echo "no differences"
+              count="$(find /dst/media -type f | wc -l)"
+              echo "files: $count"
+              [ "$count" -eq 8429 ]
+          resources:
+            requests:
+              cpu: 250m
+              memory: 128Mi
+            limits:
+              cpu: "2"
+              memory: 512Mi
+          volumeMounts:
+            - name: src
+              mountPath: /src
+              readOnly: true
+            - name: dst
+              mountPath: /dst
+      volumes:
+        - name: src
+          persistentVolumeClaim:
+            claimName: anime-rbd-source
+            readOnly: true
+        - name: dst
+          persistentVolumeClaim:
+            claimName: anime
