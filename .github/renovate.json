@@ -370,6 +370,16 @@
 			"allowedVersions": "<19.2.6"
 		},
 		{
+			"description": "linuxserver tags carry a build suffix (`5.1.4-r2-ls448`, `2.2.0-ls371`, `4.0.16.2944-ls300`) that docker versioning cannot order, so it never proposes a bump. Compare the upstream version first, then the `ls` build. A `-r` revision or fourth version part is matched but not compared: the `ls` number rises with every build of an image, so it already orders them, and regex versioning ignores its last group unless the one before it is captured. Branch tags (`nightly-`, `develop-`, `libtorrentv1-`, `version-`) do not match, so they are never proposed.",
+			"matchDatasources": [
+				"docker"
+			],
+			"matchPackageNames": [
+				"lscr.io/linuxserver/**"
+			],
+			"versioning": "regex:^v?(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)(?:\\.\\d+|-r\\d+)?-ls(?<build>\\d+)$"
+		},
+		{
 			"matchPackageNames": [
 				"plex-media-server",
 				"plexinc/pms-docker"
