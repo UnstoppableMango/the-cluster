@@ -26,8 +26,8 @@ spec:
         # It holds the leader lease, so no CPU limit.
         resources:
           requests:
-            cpu: 10m
-            memory: 64Mi
+            cpu: 30m
+            memory: 96Mi
           limits:
             cpu: null
-            memory: 128Mi
+            memory: 256Mi

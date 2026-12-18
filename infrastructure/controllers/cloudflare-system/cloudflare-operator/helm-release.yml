@@ -23,6 +23,14 @@ spec:
           name: cloudflare-operator-credentials
           key: CLOUDFLARE_API_TOKEN
     manager:
+      # No CPU limit: the controller holds a leader lease.
+      resources:
+        requests:
+          cpu: 60m
+          memory: 112Mi
+        limits:
+          cpu: null
+          memory: 256Mi
       image:
         repository: ghcr.io/unmango/cloudflare-operator
         # The chart renders repository:tag verbatim, so the digest rides on the tag.

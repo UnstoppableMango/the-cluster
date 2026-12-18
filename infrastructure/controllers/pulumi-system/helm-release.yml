@@ -19,7 +19,7 @@ spec:
     # No CPU limit: the controller holds a leader lease.
     resources:
       limits:
-        memory: 256Mi
+        memory: 384Mi
       requests:
-        cpu: 50m
-        memory: 64Mi
+        cpu: 10m
+        memory: 112Mi

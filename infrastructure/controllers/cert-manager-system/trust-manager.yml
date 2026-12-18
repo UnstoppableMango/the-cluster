@@ -23,9 +23,16 @@ spec:
     # Debian's CA certificates for useDefaultCAs, which the unifi truststore needs.
     defaultPackage:
       enabled: true
+      resources:
+        requests:
+          cpu: 10m
+          memory: 32Mi
+        limits:
+          memory: 64Mi
+    # No CPU limit: the controller holds a leader lease.
     resources:
       requests:
-        cpu: 25m
-        memory: 64Mi
+        cpu: 10m
+        memory: 32Mi
       limits:
-        memory: 128Mi
+        memory: 96Mi

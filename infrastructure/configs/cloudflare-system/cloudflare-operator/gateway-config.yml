@@ -24,12 +24,23 @@ spec:
             replicas: 1
             # renovate: datasource=docker depName=cloudflare/cloudflared
             version: 2026.12.0
+            # No CPU limit: this is the dataplane.
+            template:
+              spec:
+                containers:
+                  - name: cloudflared
+                    resources:
+                      requests:
+                        cpu: 10m
+                        memory: 64Mi
+                      limits:
+                        memory: 128Mi
   envoy:
     replicas: 1
     serviceType: ClusterIP
     resources:
       requests:
-        cpu: 10m
-        memory: 64Mi
+        cpu: 200m
+        memory: 128Mi
       limits:
         memory: 256Mi

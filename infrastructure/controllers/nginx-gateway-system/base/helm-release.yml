@@ -32,8 +32,8 @@ spec:
       # No CPU limit: the replicas hold a leader election.
       resources:
         requests:
-          cpu: 25m
-          memory: 64Mi
+          cpu: 35m
+          memory: 128Mi
         limits:
           memory: 256Mi
     certGenerator:
@@ -49,10 +49,25 @@ spec:
       container:
         resources:
           requests:
-            cpu: 50m
-            memory: 128Mi
+            cpu: 150m
+            memory: 240Mi
           limits:
             memory: 512Mi
+      # The init container has no values key.
+      patches:
+        - type: StrategicMerge
+          value:
+            spec:
+              template:
+                spec:
+                  initContainers:
+                    - name: init
+                      resources:
+                        requests:
+                          cpu: 10m
+                          memory: 32Mi
+                        limits:
+                          memory: 128Mi
     gateways:
       - name: nginx
         namespace: nginx-gateway

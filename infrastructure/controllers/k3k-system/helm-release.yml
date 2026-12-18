@@ -25,7 +25,7 @@ spec:
     controller:
       resources:
         requests:
-          cpu: 20m
+          cpu: 10m
           memory: 64Mi
         limits:
-          memory: 256Mi
+          memory: 192Mi

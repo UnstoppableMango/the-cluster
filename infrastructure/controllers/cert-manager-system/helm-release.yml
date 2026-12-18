@@ -31,21 +31,21 @@ spec:
     resources:
       requests:
         cpu: 10m
-        memory: 64Mi
+        memory: 80Mi
       limits:
-        memory: 256Mi
+        memory: 192Mi
     cainjector:
       resources:
         requests:
           cpu: 10m
-          memory: 64Mi
+          memory: 112Mi
         limits:
           memory: 256Mi
     webhook:
       resources:
         requests:
           cpu: 10m
-          memory: 32Mi
+          memory: 64Mi
         limits:
           memory: 128Mi
     startupapicheck:
