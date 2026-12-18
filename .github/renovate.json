@@ -89,6 +89,16 @@
 			"minimumReleaseAgeBehaviour": "timestamp-optional"
 		},
 		{
+			"description": "linuxserver tags are `<version>-ls<build>`, which docker versioning never bumps. The upstream version is compared first and the ls build after it. qBittorrent's `-r<n>` package revision is skipped, since the ls build already orders tags within one upstream version. Three-part versions take the ls build as `build`, and four-part ones, like the arr images, as `revision`.",
+			"matchDatasources": [
+				"docker"
+			],
+			"matchPackageNames": [
+				"lscr.io/linuxserver/*"
+			],
+			"versioning": "regex:^(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)(?:\\.|(?:-r\\d+)?-ls)(?<build>\\d+)(?:-ls(?<revision>\\d+))?$"
+		},
+		{
 			"description": "The cloudflare-tunnel-ingress-controller HelmRelease and the cloudflare-operator Cloudflared resources run the same cloudflared image.",
 			"matchPackageNames": [
 				"cloudflare/cloudflared"
