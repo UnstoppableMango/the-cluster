@@ -11,19 +11,10 @@ spec:
   chartRef:
     kind: OCIRepository
     name: architecture
-  # The chart has no pod labels value.
-  postRenderers:
-    - kustomize:
-        patches:
-          - target:
-              kind: Deployment
-              name: architecture
-            patch: |-
-              - op: add
-                path: /spec/template/metadata/labels/thecluster.io~1workload
-                value: interactive
   # https://github.com/unmango/architecture/blob/main/chart/values.yaml
   values:
+    podLabels:
+      thecluster.io/workload: interactive
     imagePullSecrets:
       - name: ghcr
     ingress:
