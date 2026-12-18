@@ -168,12 +168,12 @@ spec:
         image:
           repository: goharbor/registry-photon
           tag: v2.16.0
+        # No CPU limit: it serves every pull.
         resources:
           requests:
             cpu: 10m
             memory: 48Mi
           limits:
-            cpu: 1
             memory: 512Mi
         extraEnvVars:
           - name: REGISTRY_STORAGE_S3_ACCESSKEY

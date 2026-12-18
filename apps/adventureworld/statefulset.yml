@@ -69,10 +69,11 @@ spec:
               containerPort: 8212
               protocol: TCP
           # No CPU limit: throttling drops server ticks.
-          # The memory limit covers a full 16-player session.
+          # The memory limit covers a full 16-player session. The CPU request matches
+          # ramworld's, so the two still compare like for like.
           resources:
             requests:
-              cpu: "5"
+              cpu: 1250m
               memory: 3Gi
             limits:
               memory: 16Gi

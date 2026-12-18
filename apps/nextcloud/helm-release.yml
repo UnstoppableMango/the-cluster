@@ -23,6 +23,16 @@ spec:
   upgrade:
     remediation:
       retries: 0
+  # The chart copies podLabels onto the cron pods, which are Batch.
+  postRenderers:
+    - kustomize:
+        patches:
+          - target:
+              kind: CronJob
+              name: nextcloud-cron
+            patch: |-
+              - op: remove
+                path: /spec/jobTemplate/spec/template/metadata/labels/thecluster.io~1workload
   # https://github.com/nextcloud/helm/blob/main/charts/nextcloud/values.yaml
   values:
     podLabels:
@@ -236,8 +246,8 @@ spec:
                   matchLabels:
                     app.kubernetes.io/name: nextcloud
                     app.kubernetes.io/component: app
-        # Most runs finish between scrapes, so 14 days sampled one at 17MB and 63m CPU.
-        # The limits stay roomy for preview generation, which nothing has measured.
+        # Most runs finish between scrapes, so the limits cover preview generation,
+        # which the recorded usage misses.
         resources:
           requests:
             cpu: 10m

@@ -136,9 +136,9 @@ spec:
               containerPort: 8212
               protocol: TCP
           # No CPU limit: throttling drops server ticks.
-          # The CPU request is three times the 14-day p95, the most the right-sizing
-          # dashboard allows. Memory follows adventureworld's two-player baseline, and the
-          # limit is its 16Gi plus the ramdisk, which is charged to the pod.
+          # The CPU request stays under three times its p95, as AGENTS.md's resource rule
+          # allows. Requests match adventureworld's, and the limit is its 16Gi plus the
+          # ramdisk, which is charged to the pod.
           resources:
             requests:
               cpu: 1250m

@@ -108,8 +108,8 @@ spec:
                   spec:
                     hostUsers: false
                     runtimeClassName: nested-containers
-                    # The chart has no resources value for its own container. It was
-                    # OOM-killed four times in 14 days at 1Gi, so the limit is doubled.
+                    # The chart has no resources value for its own container. Its peaks
+                    # outrun the scrape interval and OOM-killed it at 1Gi.
                     containers:
                       - name: spindle
                         resources:
