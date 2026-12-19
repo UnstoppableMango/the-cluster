@@ -8,6 +8,17 @@ spec:
   replicas: 1
   # renovate: datasource=docker depName=cloudflare/cloudflared
   version: 2026.12.0
+  # No CPU limit: this is the dataplane.
+  template:
+    spec:
+      containers:
+        - name: cloudflared
+          resources:
+            requests:
+              cpu: 10m
+              memory: 48Mi
+            limits:
+              memory: 96Mi
   config:
     tunnelRef:
       name: thecluster-io

@@ -30,9 +30,9 @@ spec:
     resources:
       requests:
         cpu: 10m
-        memory: 128Mi
+        memory: 64Mi
       limits:
         cpu: 150m
-        memory: 512Mi
+        memory: 160Mi
     ingress:
       enabled: false

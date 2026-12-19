@@ -34,13 +34,13 @@ spec:
     livenessProbeImage:
       repository: registry.k8s.io/sig-storage/livenessprobe
       tag: v2.20.1
+    # No CPU limit: kubelet waits on the driver to mount every certificate volume.
     resources:
       limits:
-        cpu: 100m
         memory: 128Mi
       requests:
-        cpu: 100m
-        memory: 128Mi
+        cpu: 10m
+        memory: 64Mi
     # No tolerations: pik8s4-6 mount no csi-driver volumes and have no memory to spare.
   # The two sidecars have no values key. Strategic merge keys off container names.
   postRenderers:

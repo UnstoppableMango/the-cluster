@@ -28,20 +28,18 @@ spec:
       enabled: false
     controller:
       priorityClassName: system-cluster-critical
-      # The controller reconciles every service in the cluster and is OOM killed
-      # on bursts above its 225Mi idle.
       resources:
         requests:
           cpu: 10m
-          memory: 256Mi
+          memory: 144Mi
         limits:
-          memory: 512Mi
+          memory: 320Mi
     speaker:
       priorityClassName: system-cluster-critical
       # No CPU limit: a throttled speaker drops ARP replies and addresses go dark.
       resources:
         requests:
-          cpu: 50m
-          memory: 64Mi
-        limits:
+          cpu: 60m
           memory: 128Mi
+        limits:
+          memory: 320Mi

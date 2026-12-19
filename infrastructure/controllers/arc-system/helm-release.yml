@@ -30,7 +30,7 @@ spec:
     # EphemeralRunnerSets on a stale runnerScaleSetId.
     resources:
       limits:
-        memory: 512Mi
-      requests:
-        cpu: 100m
         memory: 256Mi
+      requests:
+        cpu: 15m
+        memory: 96Mi

@@ -78,8 +78,8 @@ spec:
         type: Recreate
       resources:
         requests:
-          cpu: 50m
-          memory: 128Mi
+          cpu: 30m
+          memory: 448Mi
         limits:
           memory: 1Gi
       initChownData:
@@ -92,34 +92,34 @@ spec:
       sidecar:
         resources:
           requests:
-            cpu: 25m
-            memory: 64Mi
+            cpu: 10m
+            memory: 112Mi
           limits:
-            memory: 128Mi
+            memory: 256Mi
     prometheus-node-exporter:
       resources:
         requests:
-          cpu: 25m
-          memory: 32Mi
-        limits:
+          cpu: 35m
           memory: 64Mi
+        limits:
+          memory: 160Mi
     kube-state-metrics:
       # Interactive or Batch, as kube_pod_labels' label_thecluster_io_workload.
       metricLabelsAllowlist:
         - pods=[thecluster.io/workload]
       resources:
         requests:
-          cpu: 25m
-          memory: 64Mi
+          cpu: 15m
+          memory: 80Mi
         limits:
-          memory: 256Mi
+          memory: 192Mi
     prometheusOperator:
       resources:
         requests:
-          cpu: 25m
-          memory: 64Mi
+          cpu: 10m
+          memory: 96Mi
         limits:
-          memory: 256Mi
+          memory: 192Mi
       # The operator injects this sidecar; it has no key under prometheus or alertmanager.
       prometheusConfigReloader:
         resources:
@@ -153,11 +153,11 @@ spec:
         retention: 15d
         resources:
           requests:
-            cpu: 200m
-            memory: 512Mi
+            cpu: 300m
+            memory: 3Gi
           limits:
             cpu: 1000m
-            memory: 4Gi
+            memory: 8Gi
         storageSpec:
           volumeClaimTemplate:
             spec:
@@ -169,10 +169,10 @@ spec:
       alertmanagerSpec:
         resources:
           requests:
-            cpu: 25m
-            memory: 64Mi
+            cpu: 10m
+            memory: 48Mi
           limits:
-            memory: 256Mi
+            memory: 96Mi
         storage:
           volumeClaimTemplate:
             spec:

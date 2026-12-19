@@ -38,10 +38,10 @@ spec:
     # No CPU limit: throttling the scrape stalls every HPA and `kubectl top`.
     resources:
       requests:
-        cpu: 100m
-        memory: 200Mi
+        cpu: 60m
+        memory: 96Mi
       limits:
-        memory: 256Mi
+        memory: 224Mi
     extraVolumes:
       - name: kube-root-ca
         configMap:
