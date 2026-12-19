@@ -11,19 +11,10 @@ spec:
   chartRef:
     kind: OCIRepository
     name: backstage
-  # The chart has no pod labels value.
-  postRenderers:
-    - kustomize:
-        patches:
-          - target:
-              kind: Deployment
-              name: backstage
-            patch: |-
-              - op: add
-                path: /spec/template/metadata/labels/thecluster.io~1workload
-                value: interactive
   # https://github.com/unmango/charts/blob/main/charts/backstage/values.yaml
   values:
+    podLabels:
+      thecluster.io/workload: interactive
     appConfig:
       backend:
         database:
