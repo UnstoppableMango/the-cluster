@@ -69,12 +69,13 @@ spec:
               appArmorProfile:
                 type: Unconfined
               procMount: Unmasked
-            # Covers MAX_CONCURRENT_WORKFLOWS x MAX_JOB_MEMORY_MB (4 x 4096).
+            # The memory limit covers MAX_CONCURRENT_WORKFLOWS x MAX_JOB_MEMORY_MB (4 x 4096).
             resources:
               requests:
-                cpu: 100m
-                memory: 512Mi
+                cpu: 40m
+                memory: 48Mi
               limits:
+                cpu: "8"
                 memory: 18Gi
             volumeMounts:
               - name: docker-data
@@ -107,3 +108,14 @@ spec:
                   spec:
                     hostUsers: false
                     runtimeClassName: nested-containers
+                    # The chart has no resources value for its own container. Its peaks
+                    # outrun the scrape interval and OOM-killed it at 1Gi.
+                    containers:
+                      - name: spindle
+                        resources:
+                          requests:
+                            cpu: 20m
+                            memory: 144Mi
+                          limits:
+                            cpu: "6"
+                            memory: 2Gi

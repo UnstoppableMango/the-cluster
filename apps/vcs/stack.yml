@@ -44,13 +44,13 @@ spec:
     spec:
       # pulumi/pulumi images ship no bun.
       image: ghcr.io/unmango/pulumi:3.255.0-bun
-      # TODO: size from measured runs.
       resources:
         limits:
-          memory: 1536Mi
+          cpu: "4"
+          memory: 2560Mi
         requests:
-          cpu: 500m
-          memory: 512Mi
+          cpu: 10m
+          memory: 160Mi
       podTemplate:
         spec:
           initContainers:

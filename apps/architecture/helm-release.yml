@@ -13,6 +13,8 @@ spec:
     name: architecture
   # https://github.com/unmango/architecture/blob/main/chart/values.yaml
   values:
+    podLabels:
+      thecluster.io/workload: interactive
     imagePullSecrets:
       - name: ghcr
     ingress:
@@ -31,4 +33,4 @@ spec:
         cpu: 10m
         memory: 32Mi
       limits:
-        memory: 96Mi
+        memory: 64Mi

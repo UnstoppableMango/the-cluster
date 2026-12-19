@@ -2,7 +2,7 @@ apiVersion: v2
 name: redis
 description: Lightweight Redis deployment for cluster workloads
 type: application
-version: 0.1.0
+version: 0.2.0
 appVersion: "8"
 kubeVersion: ">= 1.25"
 sources:

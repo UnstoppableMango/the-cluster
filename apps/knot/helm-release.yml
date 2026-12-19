@@ -11,11 +11,13 @@ spec:
   chart:
     spec:
       chart: knot
-      version: 0.1.0
+      version: 0.1.1
       sourceRef:
         kind: HelmRepository
         name: unmango-charts
   values:
+    podLabels:
+      thecluster.io/workload: interactive
     # The identity is did:web:<hostname>, fixed once registered on the appview.
     hostname: knot.thecluster.io
     admins:
@@ -42,7 +44,7 @@ spec:
       enabled: false
     resources:
       requests:
-        cpu: 50m
-        memory: 128Mi
+        cpu: 10m
+        memory: 32Mi
       limits:
-        memory: 512Mi
+        memory: 64Mi

@@ -28,9 +28,10 @@ spec:
       gpu:
         nvidia:
           enabled: true
+      # No CPU limit: Interactive, and throttling stalls transcodes.
+      # The working set is mostly page cache, which the limit reclaims rather than OOMs.
       resources:
         limits:
-          cpu: "8"
           memory: 10Gi
         requests:
           # Concurrent transcodes beside CI: audio, muxing and subtitle burn-in stay on the CPU.

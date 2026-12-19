@@ -28,11 +28,13 @@ spec:
       secretRef:
         name: renovate-webhook
         key: secret
-  # Applies to discovery and executor pods alike.
+  # Applies to discovery and executor pods alike. Over 14 days a run's p95 spanned
+  # 4m to 1.55 CPU and 2MB to 2.5GB by repository, so any request above the floor
+  # reserves three times what most runs use; the limits bound the largest.
   resources:
     requests:
-      cpu: '1'
-      memory: 256Mi
+      cpu: 10m
+      memory: 32Mi
     limits:
       cpu: '2'
-      memory: 4Gi
+      memory: 6Gi

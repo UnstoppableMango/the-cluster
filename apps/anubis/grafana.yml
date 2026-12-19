@@ -15,6 +15,7 @@ spec:
   template:
     metadata:
       labels:
+        thecluster.io/workload: interactive
         app.kubernetes.io/name: anubis
         app.kubernetes.io/instance: grafana
     spec:
@@ -53,9 +54,9 @@ spec:
           resources:
             requests:
               cpu: 10m
-              memory: 32Mi
+              memory: 48Mi
             limits:
-              memory: 128Mi
+              memory: 112Mi
           securityContext:
             allowPrivilegeEscalation: false
             capabilities:

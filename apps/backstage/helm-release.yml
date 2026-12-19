@@ -13,6 +13,8 @@ spec:
     name: backstage
   # https://github.com/unmango/charts/blob/main/charts/backstage/values.yaml
   values:
+    podLabels:
+      thecluster.io/workload: interactive
     appConfig:
       backend:
         database:
@@ -65,10 +67,9 @@ spec:
           sectionName: backstage
       hostnames:
         - backstage.thecluster.io
-    # TODO: size from measured usage.
     resources:
       requests:
-        cpu: 100m
-        memory: 512Mi
+        cpu: 50m
+        memory: 320Mi
       limits:
-        memory: 1Gi
+        memory: 768Mi

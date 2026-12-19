@@ -23,8 +23,20 @@ spec:
   upgrade:
     remediation:
       retries: 0
+  # The chart copies podLabels onto the cron pods, which are Batch.
+  postRenderers:
+    - kustomize:
+        patches:
+          - target:
+              kind: CronJob
+              name: nextcloud-cron
+            patch: |-
+              - op: remove
+                path: /spec/jobTemplate/spec/template/metadata/labels/thecluster.io~1workload
   # https://github.com/nextcloud/helm/blob/main/charts/nextcloud/values.yaml
   values:
+    podLabels:
+      thecluster.io/workload: interactive
     image:
       repository: library/nextcloud
       flavor: fpm-alpine
@@ -170,13 +182,13 @@ spec:
         - name: postgres-ca
           mountPath: /etc/nextcloud/postgres
           readOnly: true
-    # TODO: size from measured usage. No CPU limit: throttling php-fpm is latency.
+    # No CPU limit: throttling php-fpm is latency.
     resources:
       requests:
-        cpu: 100m
-        memory: 512Mi
+        cpu: 350m
+        memory: 320Mi
       limits:
-        memory: 2Gi
+        memory: 768Mi
     # The Gateway speaks HTTP, not FastCGI.
     nginx:
       enabled: true
@@ -186,9 +198,9 @@ spec:
       resources:
         requests:
           cpu: 10m
-          memory: 32Mi
+          memory: 112Mi
         limits:
-          memory: 128Mi
+          memory: 256Mi
     internalDatabase:
       enabled: false
     externalDatabase:
@@ -234,11 +246,14 @@ spec:
                   matchLabels:
                     app.kubernetes.io/name: nextcloud
                     app.kubernetes.io/component: app
+        # Most runs finish between scrapes, so the limits cover preview generation,
+        # which the recorded usage misses.
         resources:
           requests:
-            cpu: 50m
-            memory: 256Mi
+            cpu: 10m
+            memory: 32Mi
           limits:
+            cpu: "1"
             memory: 2Gi
     startupProbe:
       enabled: true
@@ -256,6 +271,7 @@ spec:
           cpu: 10m
           memory: 32Mi
         limits:
+          cpu: 100m
           memory: 64Mi
     prometheus:
       serviceMonitor:

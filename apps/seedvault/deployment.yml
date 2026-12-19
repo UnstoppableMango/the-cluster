@@ -40,7 +40,8 @@ spec:
               cpu: 10m
               memory: 64Mi
             limits:
-              memory: 256Mi
+              cpu: 100m
+              memory: 128Mi
       volumes:
         - name: config
           configMap:

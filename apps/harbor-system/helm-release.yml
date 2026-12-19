@@ -91,9 +91,10 @@ spec:
       resources:
         requests:
           cpu: 10m
-          memory: 32Mi
+          memory: 48Mi
         limits:
-          memory: 128Mi
+          cpu: 100m
+          memory: 96Mi
       affinity:
         nodeAffinity:
           preferredDuringSchedulingIgnoredDuringExecution:
@@ -111,12 +112,13 @@ spec:
       nodeSelector:
         kubernetes.io/arch: amd64
       replicas: 1
+      # No CPU limit: it authorizes every pull.
       resources:
         requests:
-          cpu: 100m
-          memory: 256Mi
+          cpu: 1
+          memory: 128Mi
         limits:
-          memory: 768Mi
+          memory: 384Mi
       # ADR 0005. Not core.configureUserSettings: the chart copies that into its own
       # Secret, which cannot reference the client secret. The secret is alphanumeric,
       # so it needs no JSON escaping.
@@ -154,10 +156,11 @@ spec:
         - database
       resources:
         requests:
-          cpu: 50m
-          memory: 128Mi
+          cpu: 30m
+          memory: 32Mi
         limits:
-          memory: 512Mi
+          cpu: 100m
+          memory: 96Mi
     registry:
       nodeSelector:
         kubernetes.io/arch: amd64
@@ -165,12 +168,13 @@ spec:
         image:
           repository: goharbor/registry-photon
           tag: v2.16.0
+        # No CPU limit: it serves every pull.
         resources:
           requests:
-            cpu: 100m
-            memory: 256Mi
+            cpu: 10m
+            memory: 48Mi
           limits:
-            memory: 1Gi
+            memory: 512Mi
         extraEnvVars:
           - name: REGISTRY_STORAGE_S3_ACCESSKEY
             valueFrom:
@@ -193,9 +197,10 @@ spec:
         resources:
           requests:
             cpu: 10m
-            memory: 64Mi
+            memory: 32Mi
           limits:
-            memory: 256Mi
+            cpu: 100m
+            memory: 64Mi
         # registryctl garbage-collects the same bucket.
         extraEnvVars:
           - name: REGISTRY_STORAGE_S3_ACCESSKEY
@@ -221,11 +226,11 @@ spec:
       replicas: 1
       resources:
         requests:
-          cpu: 200m
-          memory: 512Mi
+          cpu: 10m
+          memory: 224Mi
         limits:
           cpu: 1
-          memory: 1Gi
+          memory: 1152Mi
     # Harbor has no client certificate support, so it uses CNPG's postgres-app password.
     database:
       type: external
@@ -250,10 +255,11 @@ spec:
           kubernetes.io/arch: amd64
         resources:
           requests:
-            cpu: 50m
-            memory: 64Mi
+            cpu: 20m
+            memory: 32Mi
           limits:
-            memory: 256Mi
+            cpu: 100m
+            memory: 64Mi
     exporter:
       image:
         repository: goharbor/harbor-exporter
