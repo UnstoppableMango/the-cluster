@@ -92,7 +92,13 @@ spec:
             - |
               set -eu
               mkdir -p /dst/media /dst/torrents
-              rsync -aH --numeric-ids --info=stats2 /src/src/ /dst/media/
+              # One rsync per top-level entry, four at a time, since a single
+              # stream is bound by HDD latency. The serial pass after them
+              # restores hard links that span entries, catches the rest, and
+              # deletes temp files a killed earlier run left behind.
+              find /src/src -mindepth 1 -maxdepth 1 -print0 |
+                xargs -0 -P4 -I{} rsync -aH --numeric-ids {} /dst/media/
+              rsync -aH --numeric-ids --delete --info=stats2 /src/src/ /dst/media/
               echo "== verify"
               diff="$(rsync -anH --numeric-ids --delete --checksum --itemize-changes /src/src/ /dst/media/)"
               if [ -n "$diff" ]; then
