@@ -29,12 +29,19 @@ spec:
                     operator: NotIn
                     values: [gaea, pollux, castor, zeus]
       initContainers:
-        # The volume hides the image's /nix, so the image's store and its database seed it
-        # once. A kubelet-made directory is not 0755, and nix refuses a world-writable
-        # ancestor of a build directory.
+        # The volume hides the image's /nix, and the image's /etc links into its own store,
+        # so every start copies in whatever store paths the image has and the volume lacks,
+        # then points the volume's profiles at the image's. A kubelet-made directory is not
+        # 0755, and nix refuses a world-writable ancestor of a build directory.
         - name: seed
           image: docker.io/nixos/nix:2.36.1@sha256:c6d705b3a31501522d4492c4c136d785618a593ea0f30a6be1cbf3e5d8e0fc90
-          command: [bash, -c, '[ -e /seed/store ] || cp -a /nix/. /seed/; chmod 00755 /seed']
+          command:
+            - bash
+            - -ec
+            - |
+              chmod 00755 /seed/nix
+              nix --extra-experimental-features nix-command copy --all --no-check-sigs --to 'local?root=/seed'
+              cp -a --remove-destination /nix/var/nix/profiles /nix/var/nix/gcroots /seed/nix/var/nix/
           resources:
             requests:
               cpu: 10m
@@ -43,7 +50,7 @@ spec:
               memory: 512Mi
           volumeMounts:
             - name: data
-              mountPath: /seed
+              mountPath: /seed/nix
               subPath: nix
       containers:
         - name: runner
