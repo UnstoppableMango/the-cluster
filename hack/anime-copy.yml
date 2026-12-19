@@ -103,11 +103,10 @@ spec:
               # Checksums per top-level entry, four at a time, then a serial
               # pass without checksums for hard links across entries and
               # anything at the top level the per-entry passes cannot see.
-              diff="$(
-                find /src/src -mindepth 1 -maxdepth 1 -print0 |
-                  xargs -0 -P4 -I{} rsync -anH --numeric-ids --delete --checksum --itemize-changes {} /dst/media/
-                rsync -anH --numeric-ids --delete --itemize-changes /src/src/ /dst/media/
-              )"
+              # Each step stands alone so set -e stops the Job if any fails.
+              find /src/src -mindepth 1 -maxdepth 1 -print0 > /tmp/entries
+              diff="$(xargs -0 -P4 -I{} rsync -anH --numeric-ids --delete --checksum --itemize-changes {} /dst/media/ < /tmp/entries)"
+              diff="$diff$(rsync -anH --numeric-ids --delete --itemize-changes /src/src/ /dst/media/)"
               if [ -n "$diff" ]; then
                 echo "$diff"
                 echo "verification found differences"
