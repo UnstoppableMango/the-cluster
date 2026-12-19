@@ -112,12 +112,12 @@ spec:
       nodeSelector:
         kubernetes.io/arch: amd64
       replicas: 1
+      # No CPU limit: it authorizes every pull.
       resources:
         requests:
           cpu: 1
           memory: 128Mi
         limits:
-          cpu: 2
           memory: 384Mi
       # ADR 0005. Not core.configureUserSettings: the chart copies that into its own
       # Secret, which cannot reference the client secret. The secret is alphanumeric,

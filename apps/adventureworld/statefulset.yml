@@ -13,6 +13,7 @@ spec:
     metadata:
       labels:
         app.kubernetes.io/name: adventureworld
+        thecluster.io/workload: interactive
     spec:
       containers:
         - name: palworld
