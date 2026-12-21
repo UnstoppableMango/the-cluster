@@ -55,7 +55,9 @@ spec:
               cpu: 10m
               memory: 80Mi
             limits:
-              memory: 192Mi
+              # Indexing (e2dsa, e2ts) the 5.5T anime library copied in on
+              # 2026-12-20 OOMs at 192Mi; the 14-day sizing predates it.
+              memory: 512Mi
       volumes:
         - name: config
           configMap:
