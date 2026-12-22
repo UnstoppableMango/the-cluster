@@ -42,15 +42,15 @@ let
   };
 
   cert-manager = fetchurl {
-    url = "https://github.com/cert-manager/cert-manager/releases/download/v1.21.3/cert-manager.crds.yaml";
-    hash = "sha256-KYELKoTI7gcxp5Z57h39fpPNdQ6wJEVC7sR/qHAPJ0k=";
+    url = "https://github.com/cert-manager/cert-manager/releases/download/v1.22.0/cert-manager.crds.yaml";
+    hash = "sha256-F2zGSyWw/gaLwuX0dNKeDi8REU0cyeMT3V5QNb5Izxw=";
   };
 
   cert-manager-helm = kubelib.buildHelmChart {
     name = "cert-manager";
     chart = downloadFluxHelmChart {
       releaseNamespace = "cert-manager-system";
-      chartHash = "sha256-kjGAYWkePhiNrUUdpesTcGa9jlpFk1/gZs8sztLElRw=";
+      chartHash = "sha256-wYVQXFLx1hxiNo70Q5FojZ4TEjRYM54swDegXXjJ0f0=";
     };
     includeCRDs = true;
     values = {
