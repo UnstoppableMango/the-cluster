@@ -36,7 +36,7 @@ let
     name = "agones";
     chart = downloadFluxHelmChart {
       releaseNamespace = "agones-system";
-      chartHash = "sha256-RQMD1EKhJrAokPHder2qSqtfYtQ0Ilvc84o9c6qabOU=";
+      chartHash = "sha256-hJAzIEtGJaQUoAS2KOkTAA8gnJoZB1e60TucFB66mV8=";
     };
     includeCRDs = true;
   };
