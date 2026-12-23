@@ -30,7 +30,7 @@ spec:
     strategyType: Recreate
     image:
       repository: pihole/pihole
-      tag: 2026.11.0
+      tag: 2026.12.0
     DNS1: 1.1.1.1
     DNS2: 1.0.0.1
     podDnsConfig:
@@ -134,7 +134,7 @@ spec:
     strategyType: Recreate
     image:
       repository: pihole/pihole
-      tag: 2026.11.0
+      tag: 2026.12.0
     DNS1: 1.1.1.1
     DNS2: 1.0.0.1
     podDnsConfig:
