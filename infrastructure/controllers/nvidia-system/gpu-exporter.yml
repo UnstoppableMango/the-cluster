@@ -11,8 +11,12 @@ spec:
   maxHistory: 2
   # https://github.com/utkuozdemir/nvidia_gpu_exporter/blob/main/charts/nvidia-gpu-exporter/values.yaml
   values:
-    # Mounts nvidia-smi and the devices, and pins the DaemonSet to GPU nodes.
+    # Mounts nvidia-smi and the devices.
     runtimeClassName: nvidia
+    # The DaemonSet makes a pod per node before the class adds its selector,
+    # so without this the pods on nodes without a GPU sit Pending.
+    nodeSelector:
+      nvidia.com/gpu.present: "true"
     serviceMonitor:
       enabled: true
     resources:
