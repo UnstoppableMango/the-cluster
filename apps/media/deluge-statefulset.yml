@@ -116,7 +116,7 @@ spec:
               mountPath: /gluetun/wireguard
       containers:
         - name: deluge
-          image: lscr.io/linuxserver/deluge:2.2.0-ls371
+          image: lscr.io/linuxserver/deluge:2.2.0-ls391
           env:
             - name: PUID
               value: "1000"
