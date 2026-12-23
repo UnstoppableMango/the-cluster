@@ -50,7 +50,7 @@ spec:
   volumeName: pvc-7b37a458-cd1f-47b5-81be-229019fc1a9d
   resources:
     requests:
-      storage: 20Ti
+      storage: 25Ti
 ---
 apiVersion: v1
 kind: PersistentVolumeClaim

@@ -31,15 +31,19 @@ spec:
             - name: movies
               mountPath: /w/movies
               readOnly: true
+              subPath: media
             - name: movies4k
               mountPath: /w/movies4k
               readOnly: true
+              subPath: media
             - name: tv
               mountPath: /w/tv
               readOnly: true
+              subPath: media
             - name: tv4k
               mountPath: /w/tv4k
               readOnly: true
+              subPath: media
             - name: anime
               mountPath: /w/anime
               readOnly: true
