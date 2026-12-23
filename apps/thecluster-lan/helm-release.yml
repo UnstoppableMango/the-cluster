@@ -16,7 +16,7 @@ spec:
     fullnameOverride: dashboard
     image:
       repository: ghcr.io/unstoppablemango/thecluster.lan/dashboard
-      tag: latest@sha256:0eaad7abf79866fad3ecb80694bdb85257eb5c627676fe8d9d2e6e2f0c87c1c3
+      tag: latest@sha256:9912386e80dee6d274b5a133b35b58832b6fb52cbf7b771ef84b3d63c062cd2d
     ingress:
       enabled: false
     httpRoute:

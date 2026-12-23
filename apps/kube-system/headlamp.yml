@@ -11,7 +11,7 @@ spec:
   chart:
     spec:
       chart: headlamp
-      version: 0.46.0
+      version: 0.47.0
       sourceRef:
         kind: HelmRepository
         name: headlamp
@@ -21,7 +21,7 @@ spec:
     image:
       registry: ghcr.io
       repository: headlamp-k8s/headlamp
-      tag: v0.46.0
+      tag: v0.47.0
     ingress:
       enabled: false
     resources:

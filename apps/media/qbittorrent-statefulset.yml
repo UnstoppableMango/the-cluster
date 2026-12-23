@@ -167,7 +167,7 @@ spec:
               mountPath: /gluetun/wireguard
       containers:
         - name: qbittorrent
-          image: lscr.io/linuxserver/qbittorrent:5.1.4-r2-ls448
+          image: lscr.io/linuxserver/qbittorrent:5.1.4-r3-ls453
           env:
             - name: PUID
               value: "1000"
