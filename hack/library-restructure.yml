@@ -1,18 +1,20 @@
 # Moves each library subvolume's contents under media/ beside an empty
 # torrents/, so downloads and imports share a subvolume and an import is a
 # hardlink (#5024). Each move is a rename inside one subvolume, so nothing is
-# copied. anime was laid out this way by its copy (#5022) and is left alone.
+# copied. anime already has this layout, so it is not mounted here.
 #
 # The window, before merging the PR that mounts these claims with
 # `subPath: media`:
 #
 #   kubectl -n rook-ceph exec deploy/rook-ceph-tools -- ceph df   # record in the PR
 #   flux suspend kustomization apps-media
+#   flux suspend helmrelease -n media plex
 #   # Note each library's item count in Plex, then turn off
 #   # Settings > Library > "Empty trash automatically after every scan".
 #   kubectl -n media scale deploy/copyparty sts/plex-plex-media-server --replicas 0
 #   kubectl apply -f hack/library-restructure.yml
-#   kubectl -n media logs -f job/library-restructure   # record in the PR
+#   kubectl -n media wait --for=condition=complete --timeout=1h job/library-restructure
+#   kubectl -n media logs job/library-restructure   # record in the PR
 #
 # The resize goes by hand while Flux is suspended, so the PV's capacity in the
 # repo moves only after the resizer has grown the subvolume:
@@ -23,6 +25,7 @@
 # Merge, then:
 #
 #   flux resume kustomization apps-media
+#   flux resume helmrelease -n media plex
 #   kubectl -n media scale deploy/copyparty sts/plex-plex-media-server --replicas 1
 #   kubectl delete -f hack/library-restructure.yml
 #   # Scan every library, compare the item counts, then turn the trash setting back on.
@@ -45,7 +48,7 @@ spec:
             - |
               set -eu
               for lib in movies movies4k tv tv4k; do
-                cd "/lib/$lib"
+                cd "/libraries/$lib"
                 # The script creates both together, so media/ alone is library content.
                 if [ -e media ] && [ ! -e torrents ]; then
                   echo "$lib already holds media/ without torrents/"
@@ -53,6 +56,9 @@ spec:
                 fi
                 echo "$lib: $(ls -A | wc -l) entries at the root"
                 mkdir -p media torrents
+                # The Job runs as root; the apps writing here need the root's owner and mode.
+                chown "$(stat -c %u:%g .)" media torrents
+                chmod "$(stat -c %a .)" media torrents
                 # -n leaves a name media/ already holds at the root, which the check below reports.
                 find . -mindepth 1 -maxdepth 1 ! -name media ! -name torrents -exec mv -n {} media/ \;
                 left="$(ls -A)"
@@ -72,13 +78,13 @@ spec:
               memory: 64Mi
           volumeMounts:
             - name: movies
-              mountPath: /lib/movies
+              mountPath: /libraries/movies
             - name: movies4k
-              mountPath: /lib/movies4k
+              mountPath: /libraries/movies4k
             - name: tv
-              mountPath: /lib/tv
+              mountPath: /libraries/tv
             - name: tv4k
-              mountPath: /lib/tv4k
+              mountPath: /libraries/tv4k
       volumes:
         - name: movies
           persistentVolumeClaim:
