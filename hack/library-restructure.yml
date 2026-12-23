@@ -1,0 +1,94 @@
+# Moves each library subvolume's contents under media/ beside an empty
+# torrents/, so downloads and imports share a subvolume and an import is a
+# hardlink (#5024). Each move is a rename inside one subvolume, so nothing is
+# copied. anime was laid out this way by its copy (#5022) and is left alone.
+#
+# The window, before merging the PR that mounts these claims with
+# `subPath: media`:
+#
+#   kubectl -n rook-ceph exec deploy/rook-ceph-tools -- ceph df   # record in the PR
+#   flux suspend kustomization apps-media
+#   # Note each library's item count in Plex, then turn off
+#   # Settings > Library > "Empty trash automatically after every scan".
+#   kubectl -n media scale deploy/copyparty sts/plex-plex-media-server --replicas 0
+#   kubectl apply -f hack/library-restructure.yml
+#   kubectl -n media logs -f job/library-restructure   # record in the PR
+#
+# The resize goes by hand while Flux is suspended, so the PV's capacity in the
+# repo moves only after the resizer has grown the subvolume:
+#
+#   kubectl -n media patch pvc tv -p '{"spec":{"resources":{"requests":{"storage":"25Ti"}}}}'
+#   kubectl -n media get pvc tv -o jsonpath='{.status.capacity.storage}'   # until 25Ti
+#
+# Merge, then:
+#
+#   flux resume kustomization apps-media
+#   kubectl -n media scale deploy/copyparty sts/plex-plex-media-server --replicas 1
+#   kubectl delete -f hack/library-restructure.yml
+#   # Scan every library, compare the item counts, then turn the trash setting back on.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: library-restructure
+  namespace: media
+spec:
+  backoffLimit: 0
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: restructure
+          image: docker.io/library/busybox:1.38.0
+          command:
+            - /bin/sh
+            - -c
+            - |
+              set -eu
+              for lib in movies movies4k tv tv4k; do
+                cd "/lib/$lib"
+                # The script creates both together, so media/ alone is library content.
+                if [ -e media ] && [ ! -e torrents ]; then
+                  echo "$lib already holds media/ without torrents/"
+                  exit 1
+                fi
+                echo "$lib: $(ls -A | wc -l) entries at the root"
+                mkdir -p media torrents
+                # -n leaves a name media/ already holds at the root, which the check below reports.
+                find . -mindepth 1 -maxdepth 1 ! -name media ! -name torrents -exec mv -n {} media/ \;
+                left="$(ls -A)"
+                if [ "$left" != "$(printf 'media\ntorrents')" ]; then
+                  echo "$lib root still holds:"
+                  echo "$left"
+                  exit 1
+                fi
+                echo "$lib: $(ls -A media | wc -l) entries in media/"
+              done
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              cpu: 100m
+              memory: 64Mi
+          volumeMounts:
+            - name: movies
+              mountPath: /lib/movies
+            - name: movies4k
+              mountPath: /lib/movies4k
+            - name: tv
+              mountPath: /lib/tv
+            - name: tv4k
+              mountPath: /lib/tv4k
+      volumes:
+        - name: movies
+          persistentVolumeClaim:
+            claimName: movies
+        - name: movies4k
+          persistentVolumeClaim:
+            claimName: movies4k
+        - name: tv
+          persistentVolumeClaim:
+            claimName: tv
+        - name: tv4k
+          persistentVolumeClaim:
+            claimName: tv4k

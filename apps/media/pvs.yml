@@ -257,7 +257,7 @@ metadata:
     kustomize.toolkit.fluxcd.io/prune: disabled
 spec:
   capacity:
-    storage: 20Ti
+    storage: 25Ti
   accessModes:
     - ReadWriteMany
   volumeMode: Filesystem

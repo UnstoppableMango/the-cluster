@@ -58,12 +58,16 @@ spec:
     extraVolumeMounts:
       - name: movies
         mountPath: /mnt/movies
+        subPath: media
       - name: movies4k
         mountPath: /mnt/movies4k
+        subPath: media
       - name: tv
         mountPath: /mnt/tv
+        subPath: media
       - name: tv4k
         mountPath: /mnt/tv4k
+        subPath: media
       - name: anime
         mountPath: /mnt/anime
         subPath: media
