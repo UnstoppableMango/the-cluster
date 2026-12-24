@@ -50,7 +50,8 @@ def key(lib, title):
 	title = title.lower()
 	if not lib.startswith('movies'):
 		title = re.sub(r'\((19|20)\d\d\)', '', title)
-	return re.sub(r'[^a-z0-9]', '', title)
+	# \W keeps letters of any script, so 呪術廻戦 keys apart from 進撃の巨人.
+	return re.sub(r'[\W_]', '', title)
 
 
 def folder(lib, title):
@@ -124,7 +125,8 @@ def plan():
 			# A movie folder holds one movie; smaller videos beside it are extras.
 			movies = {}
 			for row in rows[start:]:
-				if row[0] == 'copy' and row[3].startswith('movies'):
+				# Multipart releases need every part.
+				if row[0] == 'copy' and row[3].startswith('movies') and not re.search(r'(?i)\b(cd|disc|disk|part|pt)\s?\d', Path(row[2]).stem):
 					movies.setdefault(Path(row[3]).parent, []).append(row)
 			for group in movies.values():
 				for row in sorted(group, key=lambda r: r[1])[:-1]:
@@ -155,7 +157,13 @@ def sha256(path):
 
 
 def copy_one(src, dest):
-	src, dest = Path(src), LIBRARIES / dest
+	try:
+		return copy_file(Path(src), LIBRARIES / dest)
+	except OSError as e:
+		return f'FAILED: {e}'
+
+
+def copy_file(src, dest):
 	if dest.exists():
 		return 'exists' if dest.stat().st_size == src.stat().st_size else 'FAILED: a different file holds the destination'
 	media = LIBRARIES / dest.relative_to(LIBRARIES).parts[0] / 'media'
@@ -166,19 +174,25 @@ def copy_one(src, dest):
 	for p in missing:
 		os.chown(p, owner.st_uid, owner.st_gid)
 	tmp = dest.with_name(dest.name + '.rescue-tmp')
-	shutil.copyfile(src, tmp)
-	if sha256(src) != sha256(tmp):
-		tmp.unlink()
-		return 'FAILED: checksums differ'
-	os.chown(tmp, owner.st_uid, owner.st_gid)
-	os.chmod(tmp, 0o644)
-	os.replace(tmp, dest)
+	try:
+		shutil.copyfile(src, tmp)
+		if sha256(src) != sha256(tmp):
+			return 'FAILED: checksums differ'
+		os.chown(tmp, owner.st_uid, owner.st_gid)
+		os.chmod(tmp, 0o644)
+		os.replace(tmp, dest)
+	finally:
+		tmp.unlink(missing_ok=True)
 	return 'copied'
 
 
 def copy(plan_path):
 	rows = [line.rstrip('\n').split('\t') for line in open(plan_path) if line.strip() and not line.startswith('#')]
 	todo = [(src, dest) for action, _, src, dest, *_ in rows if action == 'copy']
+	# Two rows writing one file would race on its temp name; the plan must pick one.
+	dests = [dest for _, dest in todo]
+	if dupes := sorted({d for d in dests if dests.count(d) > 1}):
+		raise SystemExit('several copy rows share a dest:\n' + '\n'.join(dupes))
 	failed = 0
 	with ThreadPoolExecutor(int(os.environ.get('PARALLEL', '4'))) as pool:
 		for (src, dest), result in zip(todo, pool.map(lambda r: copy_one(*r), todo)):

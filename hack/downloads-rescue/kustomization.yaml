@@ -22,9 +22,13 @@
 #   kubectl apply -f hack/downloads-rescue/copy.yml
 #   kubectl -n media logs -f job/downloads-copy > copied.tsv
 #
-# The Job fails if any row did, and a rerun skips what it already copied, so
-# delete the Job and apply copy.yml again after fixing a row. Each file is
-# checksummed against its source before it takes its final name.
+# The Job fails if any row did, and a rerun skips what it already copied. After
+# fixing a row, replace the plan and run the Job again:
+#
+#   kubectl -n media create configmap downloads-rescue-plan --from-file=plan.tsv --dry-run=client -o yaml | kubectl apply -f -
+#   kubectl replace --force -f hack/downloads-rescue/copy.yml
+#
+# Each file is checksummed against its source before it takes its final name.
 #
 # 4. Clean up. The image itself stays until you remove it by hand.
 #
