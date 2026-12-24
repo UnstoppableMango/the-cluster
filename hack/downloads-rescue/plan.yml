@@ -12,12 +12,6 @@ spec:
         - name: plan
           image: python:3.13.3-alpine3.20
           command: ["python3", "-I", "/rescue/rescue.py", "plan"]
-          env:
-            - name: QBITTORRENT_PASSWORD
-              valueFrom:
-                secretKeyRef:
-                  name: qbittorrent
-                  key: password
           resources:
             requests:
               cpu: 100m
@@ -28,14 +22,8 @@ spec:
           volumeMounts:
             - name: rescue
               mountPath: /rescue
-            - name: deluge-config
-              mountPath: /deluge-config
-              readOnly: true
-            - name: deluge
-              mountPath: /deluge
-              readOnly: true
-            - name: qbittorrent
-              mountPath: /qbittorrent
+            - name: source
+              mountPath: /source
               readOnly: true
             - name: movies
               mountPath: /libraries/movies
@@ -56,17 +44,9 @@ spec:
         - name: rescue
           configMap:
             name: downloads-rescue
-        - name: deluge-config
+        - name: source
           persistentVolumeClaim:
-            claimName: config-deluge-0
-            readOnly: true
-        - name: deluge
-          persistentVolumeClaim:
-            claimName: deluge-downloads
-            readOnly: true
-        - name: qbittorrent
-          persistentVolumeClaim:
-            claimName: qbittorrent-downloads
+            claimName: downloads-rbd-source
             readOnly: true
         - name: movies
           persistentVolumeClaim:

@@ -25,11 +25,8 @@ spec:
               mountPath: /rescue
             - name: plan
               mountPath: /plan
-            - name: deluge
-              mountPath: /deluge
-              readOnly: true
-            - name: qbittorrent
-              mountPath: /qbittorrent
+            - name: source
+              mountPath: /source
               readOnly: true
             - name: movies
               mountPath: /libraries/movies
@@ -48,13 +45,9 @@ spec:
         - name: plan
           configMap:
             name: downloads-rescue-plan
-        - name: deluge
+        - name: source
           persistentVolumeClaim:
-            claimName: deluge-downloads
-            readOnly: true
-        - name: qbittorrent
-          persistentVolumeClaim:
-            claimName: qbittorrent-downloads
+            claimName: downloads-rbd-source
             readOnly: true
         - name: movies
           persistentVolumeClaim:
