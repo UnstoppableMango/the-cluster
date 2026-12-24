@@ -20,8 +20,12 @@ SOURCE = Path('/source/src')
 # Each folder of finished downloads, and whether its rows start as `copy`.
 ROOTS = {'completed': 'copy', 'old/completed': 'copy', 'old/Downloads': 'skip'}
 VIDEO = {'.mkv', '.mp4', '.m4v', '.avi', '.mov', '.ts', '.wmv', '.mpg', '.mpeg', '.webm'}
-# Plex lists these as unmatched episodes when filed beside the real ones.
+# Plex lists these as unmatched episodes when filed beside the real ones:
+# extras folders, and anime's creditless openings, endings and promos.
 EXTRAS = re.compile(r'(?i)featurettes?|extras?|deleted scenes|behind the scenes|interviews?|trailers?|bonus')
+ANIME_EXTRAS = re.compile(r'(?i)\b(nc)?(op|ed)\s?\d*[a-z]?\b|\bpv\s?\d+|creditless|\bsp\b')
+# Smaller videos are tracker promos and the like, not episodes.
+MIN_VIDEO = 50 << 20
 SUBTITLE = {'.srt', '.ass', '.ssa', '.sub', '.idx', '.vtt', '.sup'}
 
 
@@ -38,16 +42,20 @@ def library_for(name, file):
 
 
 # Each library's existing title folders by key, so a show joins its folder.
-# Movies keep their own name, since the key drops the year a remake differs by.
+# Only a movie's key keeps the year, which a remake differs by.
 FOLDERS = {}
 
 
-def key(title):
-	return re.sub(r'\((19|20)\d\d\)|[^a-z0-9]', '', title.lower())
+def key(lib, title):
+	title = title.lower()
+	if not lib.startswith('movies'):
+		title = re.sub(r'\((19|20)\d\d\)', '', title)
+	return re.sub(r'[^a-z0-9]', '', title)
 
 
 def folder(lib, title):
-	return FOLDERS.get((lib, key(title)), title)
+	"""The library's folder for a title, else the first spelling this plan used."""
+	return FOLDERS.setdefault((lib, key(lib, title)), title)
 
 
 def destination(lib, name, rel):
@@ -63,11 +71,13 @@ def destination(lib, name, rel):
 		if lib in ('movies', 'movies4k'):
 			movie = re.match(r'(.+?)[. _(\[]+((?:19|20)\d\d)\b', title)
 			if movie:
-				return Path(lib, 'media', f'{clean(movie[1])} ({movie[2]})', rel.name)
+				return Path(lib, 'media', folder(lib, f'{clean(movie[1])} ({movie[2]})'), rel.name)
 		if lib == 'anime':
 			show = re.match(r'(?:\[[^\]]*\]\s*)?(.+?)(?:\s+-\s+\d|\s*\[|\s+s\d|\s*\(|$)', title, re.I)
-			if show and clean(show[1]) and not re.fullmatch(r'[\d\s-]*', show[1]):
-				return Path(lib, 'media', folder(lib, clean(show[1])), rel.name)
+			# Some releases number episodes with no dash before the number.
+			title = re.sub(r'\s+\d{1,4}$', '', clean(show[1])) if show else ''
+			if title and not title.isdigit():
+				return Path(lib, 'media', folder(lib, title), rel.name)
 	# Keep the torrent's own layout, in a folder named after it.
 	return Path(lib, 'media', *(rel.parts if len(rel.parts) > 1 else (Path(name).stem, rel.name)))
 
@@ -76,7 +86,7 @@ def plan():
 	sizes = {}
 	for lib in sorted(p for p in LIBRARIES.iterdir() if (p / 'media').is_dir()):
 		for title in (lib / 'media').iterdir():
-			FOLDERS.setdefault((lib.name, key(title.name)), title.name)
+			FOLDERS.setdefault((lib.name, key(lib.name, title.name)), title.name)
 		for dirpath, _, names in os.walk(lib / 'media'):
 			for n in names:
 				p = Path(dirpath, n)
@@ -102,7 +112,9 @@ def plan():
 					subtitles.append(row)
 				elif re.search(r'\bsample\b', str(src.relative_to(entry.parent)), re.I) and size < 500 << 20:
 					row[4] = 'sample'
-				elif any(EXTRAS.fullmatch(part) for part in rel.parts[:-1]):
+				elif size < MIN_VIDEO:
+					row[4] = 'too small to be an episode'
+				elif any(EXTRAS.fullmatch(part) for part in rel.parts[:-1]) or lib == 'anime' and ANIME_EXTRAS.search(src.stem):
 					row[4] = 'extra'
 				elif size in sizes:
 					row[4] = f'in library as {sizes[size]}'
