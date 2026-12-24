@@ -61,7 +61,8 @@ Use a `packageRules` entry with `groupName` targeting the relevant `HelmRelease`
 When a Flux manifest requires a Secret, always create a stub under `hack/secrets/` mirroring the path of the sealed secret (e.g. `hack/secrets/infrastructure/configs/crossplane-system/cloudflare-credentials.yml`).
 Use `stringData` with empty values so the user can populate and seal it.
 Never commit real credentials.
-Apply `umask 0177` before creating any file under `hack/secrets/` so it is written with mode 0600 (owner read/write only).
+Create a stub with mode 0600, and scope that to the one command, as in `(umask 077; $EDITOR hack/secrets/<path>.yml)`.
+Never tell anyone to run a bare `umask` in their shell: it outlives the stub, and every directory made afterwards, git's object directories included, loses its execute bit.
 
 ### Nixery images
 
