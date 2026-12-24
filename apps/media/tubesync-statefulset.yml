@@ -15,7 +15,7 @@ spec:
     spec:
       containers:
         - name: tubesync
-          image: ghcr.io/meeb/tubesync:v0.19.4
+          image: ghcr.io/meeb/tubesync:v0.20.0
           env:
             - name: TZ
               value: America/Chicago
