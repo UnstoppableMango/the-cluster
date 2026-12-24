@@ -1,0 +1,42 @@
+# Copies finished media out of the old downloads claims into the libraries,
+# before #5035 deletes those claims. rescue.py says what counts as finished.
+#
+# 1. Plan. Nothing is written; Deluge stays at 0 replicas, which its config
+#    claim (ReadWriteOncePod) needs.
+#
+#   kubectl apply -k hack/downloads-rescue
+#   kubectl -n media wait --for=condition=complete --timeout=1h job/downloads-plan
+#   kubectl -n media logs job/downloads-plan > plan.tsv
+#   grep '^# ' plan.tsv   # totals per action and reason
+#
+# 2. Review plan.tsv. A `copy` row is a finished video no library holds, with
+#    the path under /libraries it will land at, guessed from the release name.
+#    Fix a dest, or flip an orphan or anything else to `copy`; the copy reads
+#    only the action, source and dest columns.
+#
+# 3. Copy. Plex picks the files up at its next scan.
+#
+#   kubectl -n media create configmap downloads-rescue-plan --from-file=plan.tsv
+#   kubectl apply -f hack/downloads-rescue/copy.yml
+#   kubectl -n media logs -f job/downloads-copy > copied.tsv
+#
+# The Job fails if any row did, and a rerun skips what it already copied, so
+# delete the Job and apply copy.yml again after fixing a row. Each file is
+# checksummed against its source before it takes its final name.
+#
+# 4. Clean up, then confirm in #5035 that its claims can go.
+#
+#   kubectl delete -f hack/downloads-rescue/copy.yml
+#   kubectl delete -k hack/downloads-rescue
+#   kubectl -n media delete configmap downloads-rescue-plan
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: media
+resources:
+  - plan.yml
+configMapGenerator:
+  - name: downloads-rescue
+    files:
+      - rescue.py
+    options:
+      disableNameSuffixHash: true
