@@ -4,5 +4,11 @@
 		"url": "http://qbittorrent:8000",
 		"country": "Canada",
 		"portForward": true
+	},
+	{
+		"app": "prowlarr",
+		"url": "http://prowlarr:8000",
+		"country": "Canada",
+		"portForward": false
 	}
 ]

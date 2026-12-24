@@ -30,11 +30,18 @@ resources:
   - legacy-pvcs.yml
   - vpn-monitor-cronjob.yml
   - vpn-monitor-sealed.yml
+  - arr-api-keys-sealed.yml
+  - prowlarr-config-pvc.yml
+  - prowlarr-deployment.yml
+  - prowlarr-service.yml
+  - prowlarr-httproute.yml
 components:
   - vpn
-# After the Component, so a pod's VPN settings win over its defaults.
+  - sign-in
+# After the Components, so a pod's settings win over their defaults.
 patches:
   - path: qbittorrent-vpn.yml
+  - path: prowlarr-sidecars.yml
 configMapGenerator:
   - name: qbittorrent-seed-config
     namespace: media
