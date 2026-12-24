@@ -82,7 +82,8 @@ spec:
               command:
                 - sh
                 - -c
-                - nslookup kubernetes.default.svc.cluster.local && curl -fsS -o /dev/null http://localhost:8080/
+                # As abc, whom gluetun's rule keeps off kube-dns; root is exempt.
+                - s6-setuidgid abc nslookup kubernetes.default.svc.cluster.local && curl -fsS -o /dev/null http://localhost:8080/
             timeoutSeconds: 10
             periodSeconds: 30
           readinessProbe:
@@ -96,7 +97,7 @@ spec:
           volumeMounts:
             - name: config
               mountPath: /config
-            # Torrents added before the move finish here, until #5036.
+            # Torrents from before /data finish seeding here, until #5036.
             - name: downloads
               mountPath: /downloads
             - name: movies

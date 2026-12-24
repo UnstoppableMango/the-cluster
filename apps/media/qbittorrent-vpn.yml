@@ -1,5 +1,5 @@
-# qBittorrent's settings for the VPN Component (vpn/README.md): port
-# forwarding, and the WebUI port open to the Service.
+# qBittorrent's settings for the VPN Component: port forwarding, and the
+# WebUI port open to the Service.
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:

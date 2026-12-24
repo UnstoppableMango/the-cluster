@@ -1,6 +1,6 @@
 # VPN Component
 
-Every media pod that reaches the internet leaves through its own gluetun sidecar on PIA WireGuard (#4825).
+Every media pod that reaches the internet leaves through a gluetun sidecar in that pod on PIA WireGuard (#4825).
 gluetun's firewall is the kill switch, since flannel enforces no NetworkPolicy: only the pod and service CIDRs are reachable outside `wg0`.
 Plex, copyparty and Configarr stay off the VPN.
 
@@ -15,7 +15,7 @@ A Deployment or StatefulSet opts in with the label `thecluster.io/vpn: pia`, and
 gluetun points the pod's shared `/etc/resolv.conf` at itself, resolves public names over DNS over TLS through the tunnel, and forwards cluster names to the kube-dns address it found in that file at start.
 The sidecar keeps the first copy of the file and restores it before each gluetun start, so a restarted gluetun still finds kube-dns.
 It also refuses DNS to the cluster CIDRs from every user but root, because kube-dns resolves public names from the node, outside the tunnel; only gluetun runs as root.
-Each app's liveness probe resolves a cluster name as well, so a pod whose DNS broke anyway restarts.
+Each app's liveness probe also resolves a cluster name, as the app's user since root is exempt from that rule, so a pod whose DNS broke anyway restarts.
 
 ## Per-pod settings
 
@@ -28,7 +28,7 @@ A strategic merge patch puts its list items ahead of the rest, so the patch list
 | PIA region | `PREFERRED_REGION` on `pia-config` | `ca_toronto`, a CA region with port forwarding |
 | Ports the Service reaches | `VPN_INPUT_PORTS` on `gluetun`, comma separated | none; 8000 is always open |
 | Port forwarding | `VPN_PORT_FORWARDING=on` and the up and down commands on `gluetun` | off |
-| Liveness probe | the app container's own `livenessProbe`, resolving a cluster name | none |
+| Liveness probe | the app container's `livenessProbe`, resolving a cluster name as the app's user | none |
 
 ## Acceptance test
 

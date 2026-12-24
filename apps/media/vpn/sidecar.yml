@@ -74,7 +74,7 @@ spec:
               # which resolves public names from the node, outside the tunnel.
               # Only gluetun runs as root, so refuse cluster DNS to the rest.
               for proto in udp tcp; do
-                for cidr in 10.0.0.0/24 10.1.0.0/16; do
+                for cidr in $(echo "$FIREWALL_OUTBOUND_SUBNETS" | tr , ' '); do
                   rule="OUTPUT -p $proto --dport 53 -d $cidr -m owner ! --uid-owner 0 -j REJECT"
                   iptables -C $rule 2>/dev/null || iptables -I $rule
                 done
@@ -113,12 +113,12 @@ spec:
                 secretKeyRef:
                   name: private-internet-access
                   key: password
+          # No CPU limit: every packet the pod sends or receives passes here.
           resources:
             requests:
               cpu: 10m
               memory: 64Mi
             limits:
-              cpu: 500m
               memory: 256Mi
           startupProbe:
             exec:
