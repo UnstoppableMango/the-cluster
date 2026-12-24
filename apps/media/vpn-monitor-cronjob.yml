@@ -1,0 +1,60 @@
+# Checks every tunnel in vpn-monitor-tunnels.json every 5 minutes and pushes
+# vpn_<app> to Gatus on pik8s3. Adding a tunnelled pod is one entry
+# there and one `uptime.pushes.vpn.<app>` in the nixos repo.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: vpn-monitor
+  namespace: media
+spec:
+  schedule: "*/5 * * * *"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 0
+      activeDeadlineSeconds: 120
+      template:
+        # Off the VPN on purpose: the job's own exit IP is the home IP a leak
+        # is compared with, and it must not depend on a tunnel it checks.
+        spec:
+          restartPolicy: Never
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 65534
+          containers:
+            - name: vpn-monitor
+              image: python:3.13.3-alpine3.20
+              command: ["python3", "/monitor/vpn-monitor.py"]
+              env:
+                - name: TUNNELS
+                  value: /monitor/tunnels.json
+                # pik8s3 by address, so pushes land while DNS is down.
+                - name: GATUS_URL
+                  value: https://10.0.69.103:8443
+                - name: GLUETUN_APIKEY
+                  valueFrom:
+                    secretKeyRef:
+                      name: vpn-control
+                      key: apikey
+              resources:
+                requests:
+                  cpu: 10m
+                  memory: 32Mi
+                limits:
+                  cpu: 100m
+                  memory: 64Mi
+              volumeMounts:
+                - name: monitor
+                  mountPath: /monitor
+                - name: secrets
+                  mountPath: /secrets
+                  readOnly: true
+          volumes:
+            - name: monitor
+              configMap:
+                name: vpn-monitor
+            - name: secrets
+              secret:
+                secretName: vpn-monitor

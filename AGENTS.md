@@ -21,6 +21,7 @@ dprint fmt      # JSON, Markdown, and TOML only; not wired into make fmt or CI
 `make check` runs the treefmt formatting check plus `checks.validate-flux`, which is kubeconform in strict mode against pinned Flux and flux-operator CRD schemas (`nix/validate.nix`).
 It also runs `checks.prometheus-rules`, which reduces every PrometheusRule file to its `spec` and runs `promtool test rules` over each `*.test.yml` beside them in `apps/` and `infrastructure/`.
 And it runs `checks.hack-scripts`, the `node --test` suites beside the Renovate post-upgrade scripts in `hack/` (`node --test 'hack/*.test.mjs'` runs them directly).
+And `checks.vpn-monitor`, the unit tests of the VPN monitor's script (`python3 -m unittest test_vpn_monitor` from `apps/media`).
 Run it before pushing manifest changes.
 
 ### Other
@@ -60,7 +61,8 @@ Use a `packageRules` entry with `groupName` targeting the relevant `HelmRelease`
 When a Flux manifest requires a Secret, always create a stub under `hack/secrets/` mirroring the path of the sealed secret (e.g. `hack/secrets/infrastructure/configs/crossplane-system/cloudflare-credentials.yml`).
 Use `stringData` with empty values so the user can populate and seal it.
 Never commit real credentials.
-Apply `umask 0177` before creating any file under `hack/secrets/` so it is written with mode 0600 (owner read/write only).
+Create a stub with mode 0600, and scope that to the one command, as in `(umask 077; $EDITOR hack/secrets/<path>.yml)`.
+Never tell anyone to run a bare `umask` in their shell: it outlives the stub, and every directory made afterwards, git's object directories included, loses its execute bit.
 
 ### Nixery images
 

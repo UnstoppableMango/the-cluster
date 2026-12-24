@@ -43,3 +43,4 @@ result
 frozen/
 osd-inspect/
 etcd-dump/
+__pycache__/

@@ -77,5 +77,18 @@
           node --test '*.test.mjs'
           touch $out
         '';
+
+      checks.vpn-monitor =
+        let
+          src = lib.fileset.toSource {
+            root = ../apps/media;
+            fileset = lib.fileset.fileFilter (f: f.hasExt "py") ../apps/media;
+          };
+        in
+        pkgs.runCommand "vpn-monitor-check" { nativeBuildInputs = [ pkgs.python3 ]; } ''
+          cd ${src}
+          python3 -m unittest test_vpn_monitor
+          touch $out
+        '';
     };
 }

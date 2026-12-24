@@ -28,6 +28,8 @@ resources:
   - copyparty-httproute.yml
   - pvs.yml
   - legacy-pvcs.yml
+  - vpn-monitor-cronjob.yml
+  - vpn-monitor-sealed.yml
 components:
   - vpn
 # After the Component, so a pod's VPN settings win over its defaults.
@@ -38,3 +40,8 @@ configMapGenerator:
     namespace: media
     files:
       - seed-config.py=qbittorrent-seed-config.py
+  - name: vpn-monitor
+    namespace: media
+    files:
+      - vpn-monitor.py
+      - tunnels.json=vpn-monitor-tunnels.json
