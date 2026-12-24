@@ -99,3 +99,10 @@ _Avoid_: background job, low priority
 
 **Noisy neighbour**:
 A workload that slows another on the same node by taking more than its share of CPU, memory or disk.
+
+### Deploying
+
+**CRD provider**:
+The Flux Kustomization that brings a custom resource's API group into the cluster, so any Kustomization applying a resource of that group depends on it.
+A CRD shipped in a tree's own manifests also serves that tree; one installed by a HelmRelease or a nested Flux Kustomization serves only the Kustomizations that depend on its provider.
+_Avoid_: CRD owner, CRD Kustomization
