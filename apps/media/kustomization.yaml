@@ -8,6 +8,7 @@ resources:
   - deluge-statefulset.yml
   - private-internet-access-sealed.yml
   - qbittorrent-sealed.yml
+  - qbittorrent-config-pvc.yml
   - qbittorrent-downloads-pvc.yml
   - qbittorrent-ingress.yml
   - qbittorrent-service.yml
@@ -27,3 +28,13 @@ resources:
   - copyparty-httproute.yml
   - pvs.yml
   - legacy-pvcs.yml
+components:
+  - vpn
+# After the Component, so a pod's VPN settings win over its defaults.
+patches:
+  - path: qbittorrent-vpn.yml
+configMapGenerator:
+  - name: qbittorrent-seed-config
+    namespace: media
+    files:
+      - seed-config.py=qbittorrent-seed-config.py

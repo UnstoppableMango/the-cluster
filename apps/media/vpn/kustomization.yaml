@@ -1,0 +1,12 @@
+# The PIA WireGuard tunnel for every media pod that reaches the internet.
+# A Deployment or StatefulSet opts in with the label `thecluster.io/vpn: pia`;
+# README.md lists the per-pod settings and how to set them.
+apiVersion: kustomize.config.k8s.io/v1alpha1
+kind: Component
+resources:
+  - control-sealed.yml
+patches:
+  - path: sidecar.yml
+    target:
+      kind: Deployment|StatefulSet
+      labelSelector: thecluster.io/vpn=pia

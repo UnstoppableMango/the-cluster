@@ -1,0 +1,34 @@
+# qBittorrent's settings for the VPN Component (vpn/README.md): port
+# forwarding, and the WebUI port open to the Service.
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: qbittorrent
+  namespace: media
+spec:
+  template:
+    spec:
+      initContainers:
+        # Listed first because a patch puts its items ahead of the rest, and
+        # pia-config must run before gluetun.
+        - name: pia-config
+        - name: gluetun
+          env:
+            - name: VPN_INPUT_PORTS
+              value: "8080"
+            - name: VPN_PORT_FORWARDING
+              value: "on"
+            # https://github.com/qdm12/gluetun-wiki/blob/main/setup/advanced/vpn-port-forwarding.md#qbittorrent-example
+            # Retries cover qBittorrent starting after gluetun. The down
+            # command clears the port, since qBittorrent only re-listens on a
+            # port that changed.
+            - name: VPN_PORT_FORWARDING_UP_COMMAND
+              value: >-
+                /bin/sh -c 'wget -O- -nv --retry-connrefused --tries=30 --waitretry=10
+                --post-data "json={\"listen_port\":{{PORT}},\"current_network_interface\":\"{{VPN_INTERFACE}}\",\"random_port\":false,\"upnp\":false}"
+                http://127.0.0.1:8080/api/v2/app/setPreferences'
+            - name: VPN_PORT_FORWARDING_DOWN_COMMAND
+              value: >-
+                /bin/sh -c 'wget -O- -nv --tries=3
+                --post-data "json={\"listen_port\":0,\"current_network_interface\":\"lo\"}"
+                http://127.0.0.1:8080/api/v2/app/setPreferences'
