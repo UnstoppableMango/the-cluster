@@ -31,6 +31,8 @@ spec:
             # reaches Keycloak through its Service, inside the cluster CIDRs
             # gluetun lets out, so sign-in never leaves through the tunnel.
             # Keycloak's KC_HOSTNAME keeps the issuer public on either URL.
+            # Fully qualified, since with ndots 1 a shorter name goes to public
+            # DNS first.
             - name: OAUTH2_PROXY_OIDC_ISSUER_URL
               value: https://auth.thecluster.io/realms/thecluster
             - name: OAUTH2_PROXY_SKIP_OIDC_DISCOVERY
@@ -38,9 +40,9 @@ spec:
             - name: OAUTH2_PROXY_LOGIN_URL
               value: https://auth.thecluster.io/realms/thecluster/protocol/openid-connect/auth
             - name: OAUTH2_PROXY_REDEEM_URL
-              value: http://keycloak-http.keycloak.svc/realms/thecluster/protocol/openid-connect/token
+              value: http://keycloak-http.keycloak.svc.cluster.local/realms/thecluster/protocol/openid-connect/token
             - name: OAUTH2_PROXY_OIDC_JWKS_URL
-              value: http://keycloak-http.keycloak.svc/realms/thecluster/protocol/openid-connect/certs
+              value: http://keycloak-http.keycloak.svc.cluster.local/realms/thecluster/protocol/openid-connect/certs
             - name: OAUTH2_PROXY_CODE_CHALLENGE_METHOD
               value: S256
             - name: OAUTH2_PROXY_EMAIL_DOMAINS

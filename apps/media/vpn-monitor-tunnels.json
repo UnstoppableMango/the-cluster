@@ -8,7 +8,6 @@
 	{
 		"app": "prowlarr",
 		"url": "http://prowlarr:8000",
-		"country": "Canada",
-		"portForward": false
+		"country": "Canada"
 	}
 ]
