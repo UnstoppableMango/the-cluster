@@ -20,36 +20,54 @@ SOURCE = Path('/source/src')
 # Each folder of finished downloads, and whether its rows start as `copy`.
 ROOTS = {'completed': 'copy', 'old/completed': 'copy', 'old/Downloads': 'skip'}
 VIDEO = {'.mkv', '.mp4', '.m4v', '.avi', '.mov', '.ts', '.wmv', '.mpg', '.mpeg', '.webm'}
+# Plex lists these as unmatched episodes when filed beside the real ones.
+EXTRAS = re.compile(r'(?i)featurettes?|extras?|deleted scenes|behind the scenes|interviews?|trailers?|bonus')
 SUBTITLE = {'.srt', '.ass', '.ssa', '.sub', '.idx', '.vtt', '.sup'}
 
 
-def library_for(name):
-	words = name.lower()
+def library_for(name, file):
+	# \b treats _ as a letter, and some releases use it for spaces.
+	words = f'{name} {file}'.lower().replace('_', ' ')
 	uhd = re.search(r'2160p|\b4k\b|\buhd\b', words)
 	# Fansub releases: a [Group] prefix, a bare episode number, or a batch.
-	if re.match(r'\[[^\]]+\]', name) or re.search(r' - \d{2,4}\b|\(batch\)|\banime\b', words):
+	if any(re.match(r'\[[^\]]+\]', n) for n in (name, file)) or re.search(r' - \d{2,4}\b|\(batch\)|\banime\b', words):
 		return 'anime'
 	if re.search(r'\bs\d{1,2}(e\d{1,3})?\b|\bseason\b', words):
 		return 'tv4k' if uhd else 'tv'
 	return 'movies4k' if uhd else 'movies'
 
 
+# Each library's existing title folders by key, so a show joins its folder.
+# Movies keep their own name, since the key drops the year a remake differs by.
+FOLDERS = {}
+
+
+def key(title):
+	return re.sub(r'\((19|20)\d\d\)|[^a-z0-9]', '', title.lower())
+
+
+def folder(lib, title):
+	return FOLDERS.get((lib, key(title)), title)
+
+
 def destination(lib, name, rel):
-	"""Where Plex looks for a file, as best a release name tells."""
-	clean = lambda s: re.sub(r'[._]+', ' ', s).strip(' -')
-	if lib in ('tv', 'tv4k'):
-		show = re.match(r'(.+?)[. _-]+(s\d{1,2}|season)', name, re.I)
-		season = re.search(r'\bs(\d{1,2})(e\d|\b)', rel.name, re.I) or re.search(r'\bs(\d{1,2})', name, re.I)
-		if show and season:
-			return Path(lib, 'media', clean(show[1]), f'Season {int(season[1]):02d}', rel.name)
-	if lib in ('movies', 'movies4k'):
-		movie = re.match(r'(.+?)[. _(\[]+((?:19|20)\d\d)\b', name)
-		if movie:
-			return Path(lib, 'media', f'{clean(movie[1])} ({movie[2]})', rel.name)
-	if lib == 'anime':
-		show = re.match(r'(?:\[[^\]]*\]\s*)?(.+?)(?:\s+-\s+\d|\s*\[|\s+s\d|\s*\(|$)', name, re.I)
-		if show and show[1].strip():
-			return Path(lib, 'media', clean(show[1]), rel.name)
+	"""Where Plex looks for a file, as best the file or release name tells."""
+	clean = lambda s: re.sub(r'[._\s]+', ' ', s).strip(' -')
+	# A batch folder often names a range or a typo; the file usually names the show.
+	for title in (rel.stem, name) if lib in ('tv', 'tv4k', 'anime') else (name, rel.stem):
+		if lib in ('tv', 'tv4k'):
+			show = re.match(r'(.+?)[. _-]+(s\d{1,2}|season)', title, re.I)
+			season = re.search(r'\bs(\d{1,2})(e\d|\b)', rel.name.replace('_', ' '), re.I) or re.search(r'\bs(\d{1,2})', title.replace('_', ' '), re.I)
+			if show and season:
+				return Path(lib, 'media', folder(lib, clean(show[1])), f'Season {int(season[1]):02d}', rel.name)
+		if lib in ('movies', 'movies4k'):
+			movie = re.match(r'(.+?)[. _(\[]+((?:19|20)\d\d)\b', title)
+			if movie:
+				return Path(lib, 'media', f'{clean(movie[1])} ({movie[2]})', rel.name)
+		if lib == 'anime':
+			show = re.match(r'(?:\[[^\]]*\]\s*)?(.+?)(?:\s+-\s+\d|\s*\[|\s+s\d|\s*\(|$)', title, re.I)
+			if show and clean(show[1]) and not re.fullmatch(r'[\d\s-]*', show[1]):
+				return Path(lib, 'media', folder(lib, clean(show[1])), rel.name)
 	# Keep the torrent's own layout, in a folder named after it.
 	return Path(lib, 'media', *(rel.parts if len(rel.parts) > 1 else (Path(name).stem, rel.name)))
 
@@ -57,6 +75,8 @@ def destination(lib, name, rel):
 def plan():
 	sizes = {}
 	for lib in sorted(p for p in LIBRARIES.iterdir() if (p / 'media').is_dir()):
+		for title in (lib / 'media').iterdir():
+			FOLDERS.setdefault((lib.name, key(title.name)), title.name)
 		for dirpath, _, names in os.walk(lib / 'media'):
 			for n in names:
 				p = Path(dirpath, n)
@@ -68,25 +88,36 @@ def plan():
 			continue
 		for entry in sorted((SOURCE / root).iterdir()):
 			name = entry.name
-			lib = library_for(name)
 			files = [entry] if entry.is_file() else sorted(p for p in entry.rglob('*') if p.is_file())
-			videos, subtitles = set(), []
+			start, subtitles = len(rows), []
 			for src in files:
 				ext = src.suffix.lower()
 				if ext not in VIDEO and ext not in SUBTITLE:
 					continue
 				size = src.stat().st_size
-				row = ['skip', size, str(src), str(destination(lib, name, src.relative_to(SOURCE / root))), root]
+				rel = src.relative_to(SOURCE / root)
+				lib = library_for(name, src.stem)
+				row = ['skip', size, str(src), str(destination(lib, name, rel)), root]
 				if ext in SUBTITLE:
 					subtitles.append(row)
 				elif re.search(r'\bsample\b', str(src.relative_to(entry.parent)), re.I) and size < 500 << 20:
 					row[4] = 'sample'
+				elif any(EXTRAS.fullmatch(part) for part in rel.parts[:-1]):
+					row[4] = 'extra'
 				elif size in sizes:
 					row[4] = f'in library as {sizes[size]}'
 				else:
 					row[0] = default
-					videos.add(Path(row[3]).parent)
 				rows.append(row)
+			# A movie folder holds one movie; smaller videos beside it are extras.
+			movies = {}
+			for row in rows[start:]:
+				if row[0] == 'copy' and row[3].startswith('movies'):
+					movies.setdefault(Path(row[3]).parent, []).append(row)
+			for group in movies.values():
+				for row in sorted(group, key=lambda r: r[1])[:-1]:
+					row[0], row[4] = 'skip', 'smaller video beside the movie'
+			videos = {Path(row[3]).parent for row in rows[start:] if row[0] == 'copy'}
 			# A subtitle goes along when a video beside it does.
 			for row in subtitles:
 				row[0] = 'copy' if Path(row[3]).parent in videos else 'skip'
