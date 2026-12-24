@@ -18,14 +18,15 @@
 # 3. Copy. Plex picks the files up at its next scan.
 #
 #   kubectl -n media delete job downloads-plan   # frees the source claim
-#   kubectl -n media create configmap downloads-rescue-plan --from-file=plan.tsv
+#   grep '^copy' plan.tsv > copy.tsv   # a ConfigMap holds 1 MiB, the full plan more
+#   kubectl -n media create configmap downloads-rescue-plan --from-file=plan.tsv=copy.tsv
 #   kubectl apply -f hack/downloads-rescue/copy.yml
 #   kubectl -n media logs -f job/downloads-copy > copied.tsv
 #
 # The Job fails if any row did, and a rerun skips what it already copied. After
 # fixing a row, replace the plan and run the Job again:
 #
-#   kubectl -n media create configmap downloads-rescue-plan --from-file=plan.tsv --dry-run=client -o yaml | kubectl apply -f -
+#   kubectl -n media create configmap downloads-rescue-plan --from-file=plan.tsv=copy.tsv --dry-run=client -o yaml | kubectl apply -f -
 #   kubectl replace --force -f hack/downloads-rescue/copy.yml
 #
 # Each file is checksummed against its source before it takes its final name.
