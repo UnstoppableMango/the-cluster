@@ -4,3 +4,6 @@ metadata:
   name: infra-renovate-operator
 spec:
   path: ./infrastructure/controllers/renovate-operator
+  dependsOn:
+    # The HTTPRoute.
+    - name: infra-gateway-api
