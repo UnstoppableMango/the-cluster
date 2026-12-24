@@ -8,6 +8,9 @@ metadata:
     backup.thecluster.io/schedule: daily
     backup.thecluster.io/backblaze: 'true'
     backup.thecluster.io/thecluster: 'true'
+  # Reverting this app must not delete its settings.
+  annotations:
+    kustomize.toolkit.fluxcd.io/prune: disabled
 spec:
   storageClassName: standard-rwo
   accessModes:
