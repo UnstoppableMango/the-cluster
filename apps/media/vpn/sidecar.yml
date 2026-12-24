@@ -11,7 +11,7 @@ spec:
         # Writes the WireGuard config, and the server's hostname that PIA's
         # port forwarding needs, then exits.
         - name: pia-config
-          image: ghcr.io/unstoppablemango/pia-manual-connections:v0.3.0-pia2026-09-23r0
+          image: ghcr.io/unstoppablemango/pia-manual-connections:v0.3.0-pia2026-09-23r1
           command: ["bash", "-c"]
           args:
             # A CA region with port forwarding, unless the pod names another.
