@@ -21,6 +21,7 @@ dprint fmt      # JSON, Markdown, and TOML only; not wired into make fmt or CI
 `make check` runs the treefmt formatting check plus `checks.validate-flux`, which is kubeconform in strict mode against pinned Flux and flux-operator CRD schemas (`nix/validate.nix`).
 It also runs `checks.prometheus-rules`, which reduces every PrometheusRule file to its `spec` and runs `promtool test rules` over each `*.test.yml` beside them in `apps/` and `infrastructure/`.
 And it runs `checks.hack-scripts`, the `node --test` suites beside the Renovate post-upgrade scripts in `hack/` (`node --test 'hack/*.test.mjs'` runs them directly).
+And `checks.vpn-monitor`, the unit tests of the VPN monitor's script (`python3 -m unittest test_vpn_monitor` from `apps/media`).
 Run it before pushing manifest changes.
 
 ### Other

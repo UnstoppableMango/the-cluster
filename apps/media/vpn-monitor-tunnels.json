@@ -1,0 +1,8 @@
+[
+	{
+		"app": "qbittorrent",
+		"url": "http://qbittorrent:8000",
+		"country": "Canada",
+		"portForward": true
+	}
+]
