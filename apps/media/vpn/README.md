@@ -15,7 +15,9 @@ A Deployment or StatefulSet opts in with the label `thecluster.io/vpn: pia`, and
 gluetun points the pod's shared `/etc/resolv.conf` at itself, resolves public names over DNS over TLS through the tunnel, and forwards cluster names to the kube-dns address it found in that file at start.
 The sidecar keeps the first copy of the file and restores it before each gluetun start, so a restarted gluetun still finds kube-dns.
 It also refuses DNS to the cluster CIDRs from every user but root, because kube-dns resolves public names from the node, outside the tunnel; only gluetun runs as root.
-Each app's liveness probe also resolves a cluster name, as the app's user since root is exempt from that rule, so a pod whose DNS broke anyway restarts.
+Each app's liveness probe also resolves a cluster name, as the app's user since root is exempt from that rule. A failure restarts only the app container, which does not rewrite `resolv.conf`; if that does not help, delete the pod.
+
+When gluetun exits, the sidecar sets every iptables policy to DROP, because gluetun accepts everything after it fails to set up its firewall.
 
 ## Per-pod settings
 
@@ -37,3 +39,4 @@ Before a pod joins the stack, record in its PR:
 - its public IP is a PIA address in its region: `kubectl -n media exec <pod> -c gluetun -- wget -qO- https://ipinfo.io`;
 - with the tunnel cut (`ip link set wg0 down` in the gluetun container), outbound traffic from the app stops while a cluster Service still answers;
 - after `kill 1` in the gluetun container, the app still resolves a cluster name.
+- while gluetun is down after that kill, `iptables -S` shows DROP policies.

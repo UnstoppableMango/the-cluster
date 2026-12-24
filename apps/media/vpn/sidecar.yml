@@ -83,7 +83,15 @@ spec:
               SERVER_NAMES="$(cat /gluetun/wireguard/hostname)"
               FIREWALL_INPUT_PORTS="8000${VPN_INPUT_PORTS:+,$VPN_INPUT_PORTS}"
               export SERVER_NAMES FIREWALL_INPUT_PORTS
-              exec /gluetun-entrypoint
+              # When gluetun fails to set up its firewall it flushes the rules
+              # and accepts everything before it exits, which would let the
+              # app out until the next start. Drop everything once it exits.
+              /gluetun-entrypoint &
+              pid=$!
+              trap 'kill -TERM "$pid" 2>/dev/null' TERM INT
+              while kill -0 "$pid" 2>/dev/null; do wait "$pid" || true; done
+              for chain in INPUT OUTPUT FORWARD; do iptables -P "$chain" DROP; done
+              exit 1
           env:
             - name: VPN_SERVICE_PROVIDER
               value: custom

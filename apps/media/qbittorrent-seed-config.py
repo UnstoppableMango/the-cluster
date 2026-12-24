@@ -32,6 +32,13 @@ def set_key(section, key, value, overwrite=True):
 	lines.insert(start, f'{key}={value}')
 
 
+def write(path, text):
+	# Replace rather than truncate, so a full claim leaves the old file whole.
+	tmp = path.with_suffix(path.suffix + '.tmp')
+	tmp.write_text(text)
+	os.replace(tmp, path)
+
+
 # https://github.com/qbittorrent/qBittorrent/blob/master/src/base/utils/password.cpp
 salt = secrets.token_bytes(16)
 key = hashlib.pbkdf2_hmac('sha512', os.environ['WEBUI_PASSWORD'].encode(), salt, 100000, dklen=64)
@@ -46,13 +53,13 @@ set_key('Preferences', 'WebUI\\LocalHostAuth', 'false')
 set_key('BitTorrent', 'Session\\GlobalMaxRatio', '1', overwrite=False)
 set_key('BitTorrent', 'Session\\GlobalMaxSeedingMinutes', '20160', overwrite=False)
 set_key('BitTorrent', 'Session\\ShareLimitAction', 'Stop', overwrite=False)
-conf_path.write_text('\n'.join(lines) + '\n')
+write(conf_path, '\n'.join(lines) + '\n')
 
 categories_path = config_dir / 'categories.json'
 categories = json.loads(categories_path.read_text()) if categories_path.exists() else {}
 for lib in LIBRARIES:
 	categories.setdefault(lib, {'save_path': f'/data/{lib}/torrents', 'download_path': False})
-categories_path.write_text(json.dumps(categories, indent=4) + '\n')
+write(categories_path, json.dumps(categories, indent=4) + '\n')
 
 torrents = [Path(f'/data/{lib}/torrents') for lib in LIBRARIES]
 for path in torrents:
