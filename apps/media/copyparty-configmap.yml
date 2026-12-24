@@ -17,6 +17,8 @@ data:
       e2dsa  # enable file indexing and filesystem scanning
       e2ts   # and enable multimedia indexing
       hist: /cfg/hists  # indexes and thumbnails live on a PVC, since the media is read-only
+      mtag-mt: 2  # tag readers and thumbnailers default to one per node core, not to the pod limit,
+      th-mt: 2    # so a full rescan on a big node runs enough FFprobes to OOM at 512Mi
       z, qr  # and zeroconf and qrcode (you can comma-separate arguments)
 
     # create users:
