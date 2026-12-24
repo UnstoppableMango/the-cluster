@@ -103,11 +103,11 @@
         "treefmt-nix": "treefmt-nix"
       },
       "locked": {
-        "lastModified": 1797658314,
-        "narHash": "sha256-5SIzzFNuO+0xxdbVyCbA+haYtD6uPBlsSdw0r1DS33M=",
+        "lastModified": 1798143728,
+        "narHash": "sha256-ZnTJaIcXgSMWT8lZ/KqrCGqdGDpTiyk/BtpRXjJ3zyw=",
         "owner": "unmango",
         "repo": "pkgs",
-        "rev": "35e64d6fa8ae50e3c58305e5ad7ea98cf3041935",
+        "rev": "cb1329556151df5a57572397742d3f0d2afc690e",
         "type": "github"
       },
       "original": {
@@ -137,11 +137,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797232942,
-        "narHash": "sha256-2OSTmUg51+TygERLytVaugFdGcifNtpp+lpS9ImjSaM=",
+        "lastModified": 1797872706,
+        "narHash": "sha256-rm3xdai0vCg4Rnt3AViD/XVZaSxa5P+ZhIhYTKWBvN0=",
         "owner": "unstoppablemango",
         "repo": "nix",
-        "rev": "c305cd68fe98dbcaecbb9b3d2c9be4d601c4abfd",
+        "rev": "41356c9851ec39024494d62ef79332ff8ec287a7",
         "type": "github"
       },
       "original": {
