@@ -1,0 +1,22 @@
+# The StatefulSet's config claim, declared here only to add the backup labels
+# (#4911), since its volumeClaimTemplates are immutable. The spec matches the
+# bound claim, including the deprecated class, which a bound claim cannot drop.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: config-qbittorrent-0
+  namespace: media
+  labels:
+    app.kubernetes.io/name: qbittorrent
+    backup.thecluster.io/schedule: daily
+    backup.thecluster.io/backblaze: 'true'
+    backup.thecluster.io/thecluster: 'true'
+  annotations:
+    kustomize.toolkit.fluxcd.io/prune: disabled
+spec:
+  storageClassName: ssd-rbd
+  accessModes:
+    - ReadWriteOncePod
+  resources:
+    requests:
+      storage: 1Gi

@@ -1,0 +1,22 @@
+---
+apiVersion: bitnami.com/v1alpha1
+kind: SealedSecret
+metadata:
+  name: vpn-control
+  namespace: media
+spec:
+  encryptedData:
+    apikey: AgAuzVQ1MpYqeyZTHg+GmHk+VuJPXzapuTkombEZCjFQLmBli8dc3drUAbJMzXx0pNqJghRQi2xvaZKK9FkInaFCpVFiVbI8VCxtlCgiXg5Tc2OWQpoq5OYKSjdW7EIPkHBRXV/fc3RNDNDQLEOsfyqAIe+5NCW3aEsVVX1QR9RhPcoyEegzFCdmu8hTe6JwLXTsc0t522RtuY0kGbxUOdFI5ApUq0d8ZzGDojdt6Gji/NADsoVGVXLe8VSgZ5/sHvSBMWC3eojS7V7OSwuuh3p5USICyaMBGd4uczk2FKkuQzedN+MysqXUMFrZBk//jF81D02LC31ANklj/Kg7s/xvg2ViTyZgk54NC7Gzlhl5cuQKtYcYzLVa9mXI6Cc454Af0lYVFXHIPwoogzXwZHh5m8T2oHkJzP4FeN3mEZHPsRxQHZ4pv0B2wfWG3iLev0STqi6H8ZRlsmimk4tavzzdgn7pCH12weLTCk8LsspNUUzskOZJDTPikII2CX4QbJ6y6b7+zsAbRdGOvyAuiDjmUxfUZRDyghuc6DrL7H5Aprcjr2tlLE+wr6LleJjBkKFrcGGuWqawbFI8KcWNbXBWPDaB6jXfOVNr1czDlrXMqe5TN1Y0hx911CUUSvTNai769PLbrCtZjD/LBi8A+BiMq+jSWbEDOxJQReWijJhugdALhFDD8DumNcOrCUBLEG8XTJ1RXbjChNoFxZR8w22dDMA5qfqIBagV4BJmLs5rnA==
+  template:
+    metadata:
+      name: vpn-control
+      namespace: media
+    type: Opaque
+    data:
+      config.toml: |
+        # Read routes only, for the VPN monitor (#4912).
+        [[roles]]
+        name = "monitor"
+        routes = ["GET /v1/vpn/status", "GET /v1/publicip/ip", "GET /v1/portforward", "GET /v1/dns/status"]
+        auth = "apikey"
+        apikey = "{{ index . "apikey" }}"

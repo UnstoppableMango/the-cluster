@@ -1,0 +1,172 @@
+# Applied to every opted-in workload by kustomization.yaml, so the name and
+# kind here are placeholders.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: vpn
+spec:
+  template:
+    spec:
+      initContainers:
+        # Writes the WireGuard config, and the server's hostname that PIA's
+        # port forwarding needs, then exits.
+        - name: pia-config
+          image: ghcr.io/unstoppablemango/pia-manual-connections:v0.3.0-pia2026-09-23r0
+          command: ["bash", "-c"]
+          args:
+            # A CA region with port forwarding, unless the pod names another.
+            - export PREFERRED_REGION="${PREFERRED_REGION:-ca_toronto}"; exec /src/entrypoint.sh
+          env:
+            - name: PIA_USER
+              valueFrom:
+                secretKeyRef:
+                  name: private-internet-access
+                  key: username
+            - name: PIA_PASS
+              valueFrom:
+                secretKeyRef:
+                  name: private-internet-access
+                  key: password
+            - name: VPN_PROTOCOL
+              value: wireguard
+            - name: PIA_CONNECT
+              value: "false"
+            - name: PIA_CONF_PATH
+              value: /vpn/wg0.conf
+            # AUTOCONNECT=true ignores PREFERRED_REGION.
+            - name: AUTOCONNECT
+              value: "false"
+            - name: DISABLE_IPV6
+              value: "yes"
+            - name: PIA_DNS
+              value: "false"
+            # gluetun does the port forwarding, not these scripts.
+            - name: PIA_PF
+              value: "false"
+          resources:
+            requests:
+              cpu: 10m
+              memory: 64Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
+          volumeMounts:
+            - name: vpn-config
+              mountPath: /vpn
+        - name: gluetun
+          image: ghcr.io/qdm12/gluetun:v3.41.3
+          restartPolicy: Always
+          securityContext:
+            capabilities:
+              add:
+                - NET_ADMIN
+          command: ["/bin/sh", "-c"]
+          args:
+            - |
+              set -eu
+              # Every container shares one /etc/resolv.conf. gluetun finds
+              # kube-dns there at start, then points the file at itself, so a
+              # restarted gluetun would find only itself and lose cluster
+              # names. Keep the first copy and put it back before each start.
+              saved=/gluetun/wireguard/resolv.conf
+              [ -f "$saved" ] || cp /etc/resolv.conf "$saved"
+              # Until gluetun takes the file back, an app would ask kube-dns,
+              # which resolves public names from the node, outside the tunnel.
+              # Only gluetun runs as root, so refuse cluster DNS to the rest.
+              for proto in udp tcp; do
+                for cidr in $(echo "$FIREWALL_OUTBOUND_SUBNETS" | tr , ' '); do
+                  rule="OUTPUT -p $proto --dport 53 -d $cidr -m owner ! --uid-owner 0 -j REJECT"
+                  iptables -C $rule 2>/dev/null || iptables -I $rule
+                done
+              done
+              cat "$saved" > /etc/resolv.conf
+              SERVER_NAMES="$(cat /gluetun/wireguard/hostname)"
+              FIREWALL_INPUT_PORTS="8000${VPN_INPUT_PORTS:+,$VPN_INPUT_PORTS}"
+              export SERVER_NAMES FIREWALL_INPUT_PORTS
+              # When gluetun fails to set up its firewall it flushes the rules
+              # and accepts everything before it exits, which would let the
+              # app out until the next start. Drop everything once it exits.
+              /gluetun-entrypoint &
+              pid=$!
+              trap 'kill -TERM "$pid" 2>/dev/null' TERM INT
+              while kill -0 "$pid" 2>/dev/null; do wait "$pid" || true; done
+              for chain in INPUT OUTPUT FORWARD; do iptables -P "$chain" DROP; done
+              exit 1
+          env:
+            - name: VPN_SERVICE_PROVIDER
+              value: custom
+            - name: VPN_TYPE
+              value: wireguard
+            # https://github.com/qdm12/gluetun-wiki/blob/main/setup/options/firewall.md
+            # rosequartz's pod and service CIDRs (nixos NETWORK.md), not
+            # k3s's 10.42.0.0/16 and 10.43.0.0/16. Everything else leaves
+            # through wg0 or not at all.
+            - name: FIREWALL_OUTBOUND_SUBNETS
+              value: 10.1.0.0/16,10.0.0.0/24
+            # Read routes only, for the VPN monitor.
+            - name: HTTP_CONTROL_SERVER_ADDRESS
+              value: :8000
+            - name: HTTP_CONTROL_SERVER_AUTH_CONFIG_FILEPATH
+              value: /gluetun/auth/config.toml
+            # Used only by pods that set VPN_PORT_FORWARDING=on.
+            - name: VPN_PORT_FORWARDING_PROVIDER
+              value: private internet access
+            - name: VPN_PORT_FORWARDING_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: private-internet-access
+                  key: username
+            - name: VPN_PORT_FORWARDING_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: private-internet-access
+                  key: password
+          # No CPU limit: every packet the pod sends or receives passes here.
+          resources:
+            requests:
+              cpu: 10m
+              memory: 64Mi
+            limits:
+              memory: 256Mi
+          startupProbe:
+            exec:
+              command:
+                - /gluetun-entrypoint
+                - healthcheck
+            failureThreshold: 30
+            periodSeconds: 10
+          livenessProbe:
+            exec:
+              command:
+                - /gluetun-entrypoint
+                - healthcheck
+            periodSeconds: 30
+          readinessProbe:
+            exec:
+              command:
+                - /gluetun-entrypoint
+                - healthcheck
+            periodSeconds: 10
+          # https://github.com/qdm12/gluetun-wiki/blob/main/setup/advanced/kubernetes.md
+          lifecycle:
+            postStart:
+              exec:
+                command:
+                  - "/bin/sh"
+                  - "-c"
+                  - "(ip rule del table 51820 2>/dev/null; ip -6 rule del table 51820 2>/dev/null) || true"
+          volumeMounts:
+            - name: vpn-config
+              mountPath: /gluetun/wireguard
+            - name: vpn-control
+              mountPath: /gluetun/auth
+              readOnly: true
+      volumes:
+        - name: vpn-config
+          emptyDir: {}
+        - name: vpn-control
+          secret:
+            secretName: vpn-control
+            items:
+              - key: config.toml
+                path: config.toml
