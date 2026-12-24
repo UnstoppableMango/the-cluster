@@ -22,7 +22,7 @@ spec:
         image:
           repository: ghcr.io/unmango/thecluster-operator
           # The chart renders repository:tag verbatim, so the digest rides on the tag.
-          tag: 0.1.4@sha256:61756a81b39e52682c9f63e0019ae8e7b795de486b78a071daa4bcdb4b365d44
+          tag: 0.1.5@sha256:5e46e4f5f0c63060a0cb7442b557f37ca25cd71943ebdcfcdc866df39134d5ab
         # It holds the leader lease, so no CPU limit.
         resources:
           requests:
