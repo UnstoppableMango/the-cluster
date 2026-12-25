@@ -1,0 +1,17 @@
+# Files that exist nowhere else, copied off the old cluster's rbd images by
+# hack/archive-copy.sh. standard-rwx keeps a copy on each OSD host and keeps
+# the subvolume if this claim is deleted. Nothing backs it up off the cluster.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: archive
+  annotations:
+    kustomize.toolkit.fluxcd.io/prune: disabled
+  namespace: archive
+spec:
+  accessModes:
+    - ReadWriteMany
+  storageClassName: standard-rwx
+  resources:
+    requests:
+      storage: 16Ti
