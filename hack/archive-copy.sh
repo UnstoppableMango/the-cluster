@@ -8,7 +8,8 @@
 #   kubectl -n archive logs -f job/archive-copy-<id>   # ends with "no differences" and both file counts
 #   hack/archive-copy.sh clean <id>                    # the image or subvolume id the Job is named after
 #
-# A rerun after a failure resumes, since rsync skips what already matches.
+# To retry a failed Job, run `clean` and the same command again: the copy
+# resumes, since rsync skips what already matches.
 # Delete the source by hand only after the Job succeeded and the folder
 # under the archive looks right.
 set -euo pipefail
@@ -33,8 +34,10 @@ rbd)
 	}
 	id="$ref"
 	# The images have no CSI omap entry, so they are static volumes named by
-	# image. noload keeps ext4 from replaying its journal on a read-only mount.
-	source="  mountOptions: [noload]
+	# image. ext4 refuses a read-only mount whose journal needs replay, so a
+	# mount that succeeds shows the whole filesystem. NOLOAD=1 mounts it anyway
+	# and skips the journal, which can hide its last writes.
+	source="  mountOptions: [${NOLOAD:+noload}]
   csi:
     driver: rook-ceph.rbd.csi.ceph.com
     readOnly: true
@@ -114,15 +117,25 @@ spec:
           image: docker.io/instrumentisto/rsync-ssh:alpine3.23-r3
           env:
             - {name: DEST, value: /dst/$dest}
+            - {name: SOURCE, value: $kind/$ref}
           command:
             - /bin/sh
             - -c
             - |
               set -eu
-              mkdir -p "\$DEST"
-              rsync -aH --numeric-ids --exclude=/lost+found --info=stats2 /src/ "\$DEST/"
+              # Each folder holds one source, so a second source can never
+              # overwrite files whose only copy is here.
+              owner="/dst/.sources/\$(echo "\${DEST#/dst/}" | tr / _)"
+              if [ -e "\$owner" ]; then
+                [ "\$(cat "\$owner")" = "\$SOURCE" ] || { echo "\$DEST belongs to \$(cat "\$owner")"; exit 1; }
+              elif [ -n "\$(ls -A "\$DEST" 2>/dev/null)" ]; then
+                echo "\$DEST is not empty and has no owner"; exit 1
+              fi
+              mkdir -p /dst/.sources "\$DEST"
+              echo "\$SOURCE" > "\$owner"
+              rsync -aHAX --numeric-ids --exclude=/lost+found --info=stats2 /src/ "\$DEST/"
               echo "== verify"
-              diff="\$(rsync -anH --numeric-ids --delete --checksum --itemize-changes --exclude=/lost+found /src/ "\$DEST/")"
+              diff="\$(rsync -anHAX --numeric-ids --delete --checksum --itemize-changes --exclude=/lost+found /src/ "\$DEST/")"
               if [ -n "\$diff" ]; then
                 echo "\$diff"
                 echo "verification found differences"
