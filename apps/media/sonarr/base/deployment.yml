@@ -1,0 +1,119 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sonarr
+  namespace: media
+  labels:
+    thecluster.io/vpn: pia
+    thecluster.io/sign-in: keycloak
+spec:
+  replicas: 1
+  # The config claim is ReadWriteOncePod.
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: sonarr
+  template:
+    metadata:
+      # The sign-in Component's sidecar lands first in the list.
+      annotations:
+        kubectl.kubernetes.io/default-container: sonarr
+      labels:
+        app.kubernetes.io/name: sonarr
+        thecluster.io/workload: interactive
+    spec:
+      # No fsGroup: the kubelet would chown every library mount recursively.
+      dnsConfig:
+        options:
+          - name: ndots
+            value: "1"
+      initContainers:
+        # Gives the app's user the config claim's root, and nothing below it.
+        - name: config-owner
+          image: lscr.io/linuxserver/sonarr:4.0.20.3014-ls329
+          command: ["chown", "1000:1000", "/config"]
+          securityContext:
+            runAsUser: 0
+            readOnlyRootFilesystem: true
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+              add: [CHOWN]
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              memory: 32Mi
+          volumeMounts:
+            - name: config
+              mountPath: /config
+      containers:
+        - name: sonarr
+          image: lscr.io/linuxserver/sonarr:4.0.20.3014-ls329
+          env:
+            - name: TZ
+              value: America/Chicago
+            # Signed in by the oauth2-proxy sidecar; the API still needs the key.
+            - name: SONARR__AUTH__METHOD
+              value: External
+            - name: SONARR__AUTH__APIKEY
+              valueFrom:
+                secretKeyRef:
+                  name: arr-api-keys
+                  key: sonarr
+            - name: SONARR__LOG__DBENABLED
+              value: "False"
+          # Non-root and read-only, so linuxserver's init skips PUID and PGID.
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1000
+            runAsGroup: 1000
+            readOnlyRootFilesystem: true
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+          resources:
+            requests:
+              cpu: 50m
+              memory: 256Mi
+            limits:
+              memory: 1Gi
+          # Resolving a cluster name catches a pod whose DNS broke when
+          # gluetun restarted.
+          livenessProbe:
+            exec:
+              command:
+                - sh
+                - -c
+                - nslookup kubernetes.default.svc.cluster.local && curl -fsS -o /dev/null http://localhost:8989/ping
+            timeoutSeconds: 10
+            periodSeconds: 30
+          readinessProbe:
+            httpGet:
+              path: /ping
+              port: 8989
+            periodSeconds: 10
+          ports:
+            - containerPort: 8989
+              name: http-api
+          volumeMounts:
+            - name: config
+              mountPath: /config
+            # s6 writes its services here, and must be able to exec them.
+            - name: run
+              mountPath: /run
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: config
+          persistentVolumeClaim:
+            claimName: sonarr-config
+        - name: run
+          emptyDir:
+            medium: Memory
+            sizeLimit: 64Mi
+        - name: tmp
+          emptyDir:
+            sizeLimit: 256Mi

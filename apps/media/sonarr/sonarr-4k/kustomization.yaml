@@ -1,0 +1,22 @@
+# Sonarr 4K for the tv4k library.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../base
+nameSuffix: -4k
+labels:
+  - pairs:
+      app.kubernetes.io/instance: sonarr-4k
+    includeSelectors: true
+patches:
+  - path: libraries.yml
+  # kustomize renames the route but not the Service it points at.
+  - target:
+      kind: HTTPRoute
+    patch: |-
+      - op: replace
+        path: /spec/hostnames/0
+        value: sonarr-4k.thecluster.lan
+      - op: replace
+        path: /spec/rules/0/backendRefs/0/name
+        value: sonarr-4k

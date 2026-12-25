@@ -35,6 +35,10 @@ resources:
   - prowlarr-deployment.yml
   - prowlarr-service.yml
   - prowlarr-httproute.yml
+  - sonarr/sonarr/config-pvc.yml
+  - sonarr/sonarr
+  - sonarr/sonarr-4k/config-pvc.yml
+  - sonarr/sonarr-4k
 components:
   - vpn
   - sign-in
@@ -42,6 +46,15 @@ components:
 patches:
   - path: qbittorrent-vpn.yml
   - path: prowlarr-sidecars.yml
+  # Both Deployments began as sonarr, so each patch names its target.
+  - path: sonarr/sonarr/sidecars.yml
+    target:
+      kind: Deployment
+      name: sonarr
+  - path: sonarr/sonarr-4k/sidecars.yml
+    target:
+      kind: Deployment
+      name: sonarr-4k
 configMapGenerator:
   - name: qbittorrent-seed-config
     namespace: media

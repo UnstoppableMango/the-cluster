@@ -1,0 +1,23 @@
+# Whole claims, so torrents/ and media/ share a mount and imports hardlink.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sonarr
+  namespace: media
+spec:
+  template:
+    spec:
+      containers:
+        - name: sonarr
+          volumeMounts:
+            - name: tv
+              mountPath: /data/tv
+            - name: anime
+              mountPath: /data/anime
+      volumes:
+        - name: tv
+          persistentVolumeClaim:
+            claimName: tv
+        - name: anime
+          persistentVolumeClaim:
+            claimName: anime
