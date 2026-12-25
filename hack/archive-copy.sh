@@ -117,7 +117,7 @@ spec:
           image: docker.io/instrumentisto/rsync-ssh:alpine3.23-r3
           env:
             - {name: DEST, value: /dst/$dest}
-            - {name: SOURCE, value: $kind/$ref}
+            - {name: SOURCE, value: $kind/${image:-$ref}}
           command:
             - /bin/sh
             - -c
