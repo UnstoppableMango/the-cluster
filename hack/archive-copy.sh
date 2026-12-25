@@ -32,7 +32,7 @@ rbd)
 		echo "prefix $ref matches: $image" >&2
 		exit 1
 	}
-	id="$ref"
+	id="$ref" name="$image"
 	# The images have no CSI omap entry, so they are static volumes named by
 	# image. ext4 refuses a read-only mount whose journal needs replay, so a
 	# mount that succeeds shows the whole filesystem. NOLOAD=1 mounts it anyway
@@ -55,7 +55,7 @@ rbd)
 	mode=ReadWriteOnce
 	;;
 cephfs)
-	uuid="${ref#csi-vol-}" id="${uuid%%-*}"
+	uuid="${ref#csi-vol-}" id="${uuid%%-*}" name="$ref"
 	# The subvolume keeps its CSI omap entry, so it is named by the handle the
 	# old cluster's PV used: filesystem 3 is `replicated`.
 	source="  csi:
@@ -117,7 +117,7 @@ spec:
           image: docker.io/instrumentisto/rsync-ssh:alpine3.23-r3
           env:
             - {name: DEST, value: /dst/$dest}
-            - {name: SOURCE, value: $kind/${image:-$ref}}
+            - {name: SOURCE, value: $kind/$name}
           command:
             - /bin/sh
             - -c
