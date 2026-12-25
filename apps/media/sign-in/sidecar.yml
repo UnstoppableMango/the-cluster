@@ -1,0 +1,82 @@
+# Applied to every opted-in Deployment by kustomization.yaml, so the name here
+# is a placeholder. Each pod sets OAUTH2_PROXY_UPSTREAMS and
+# OAUTH2_PROXY_REDIRECT_URL in its own patch, and opens 4180 in its gluetun.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sign-in
+spec:
+  template:
+    spec:
+      containers:
+        - name: oauth2-proxy
+          image: quay.io/oauth2-proxy/oauth2-proxy:v7.15.6
+          env:
+            # The `media` client in UnstoppableMango/iam.
+            - name: OAUTH2_PROXY_PROVIDER
+              value: oidc
+            - name: OAUTH2_PROXY_CLIENT_ID
+              value: media
+            - name: OAUTH2_PROXY_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: oauth2-proxy
+                  key: client-secret
+            - name: OAUTH2_PROXY_COOKIE_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: oauth2-proxy
+                  key: cookie-secret
+            # Only the browser goes to auth.thecluster.io. The proxy itself
+            # reaches Keycloak through its Service, inside the cluster CIDRs
+            # gluetun lets out, so sign-in never leaves through the tunnel.
+            # Keycloak's KC_HOSTNAME keeps the issuer public on either URL.
+            # Fully qualified, since with ndots 1 a shorter name goes to public
+            # DNS first.
+            - name: OAUTH2_PROXY_OIDC_ISSUER_URL
+              value: https://auth.thecluster.io/realms/thecluster
+            - name: OAUTH2_PROXY_SKIP_OIDC_DISCOVERY
+              value: "true"
+            - name: OAUTH2_PROXY_LOGIN_URL
+              value: https://auth.thecluster.io/realms/thecluster/protocol/openid-connect/auth
+            - name: OAUTH2_PROXY_REDEEM_URL
+              value: http://keycloak-http.keycloak.svc.cluster.local/realms/thecluster/protocol/openid-connect/token
+            - name: OAUTH2_PROXY_OIDC_JWKS_URL
+              value: http://keycloak-http.keycloak.svc.cluster.local/realms/thecluster/protocol/openid-connect/certs
+            - name: OAUTH2_PROXY_CODE_CHALLENGE_METHOD
+              value: S256
+            - name: OAUTH2_PROXY_EMAIL_DOMAINS
+              value: "*"
+            - name: OAUTH2_PROXY_ALLOWED_GROUPS
+              value: media-admins
+            - name: OAUTH2_PROXY_SKIP_PROVIDER_BUTTON
+              value: "true"
+            - name: OAUTH2_PROXY_REVERSE_PROXY
+              value: "true"
+            - name: OAUTH2_PROXY_HTTP_ADDRESS
+              value: 0.0.0.0:4180
+          ports:
+            - containerPort: 4180
+              name: http-sign-in
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              memory: 64Mi
+          livenessProbe:
+            httpGet:
+              path: /ping
+              port: 4180
+            periodSeconds: 30
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: 4180
+            periodSeconds: 10
+          securityContext:
+            runAsNonRoot: true
+            readOnlyRootFilesystem: true
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
