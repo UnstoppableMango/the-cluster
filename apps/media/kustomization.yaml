@@ -35,6 +35,10 @@ resources:
   - prowlarr-deployment.yml
   - prowlarr-service.yml
   - prowlarr-httproute.yml
+  - deemix-deployment.yml
+  - deemix-service.yml
+  - deemix-httproute.yml
+  - deemix-external-secret.yml
 components:
   - vpn
   - sign-in
@@ -42,6 +46,7 @@ components:
 patches:
   - path: qbittorrent-vpn.yml
   - path: prowlarr-sidecars.yml
+  - path: deemix-sidecars.yml
 configMapGenerator:
   - name: qbittorrent-seed-config
     namespace: media
@@ -52,3 +57,7 @@ configMapGenerator:
     files:
       - vpn-monitor.py
       - tunnels.json=vpn-monitor-tunnels.json
+  - name: deemix-config
+    namespace: media
+    files:
+      - config.json=deemix-config.json

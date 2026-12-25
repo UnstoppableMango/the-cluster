@@ -1,5 +1,5 @@
 # Keycloak sign-in for every media UI: an oauth2-proxy sidecar admitting the
-# media-admins group. A Deployment opts in with the label
+# media-admins group, unless the pod names its own groups. A Deployment opts in with the label
 # `thecluster.io/sign-in: keycloak`.
 apiVersion: kustomize.config.k8s.io/v1alpha1
 kind: Component
