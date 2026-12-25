@@ -26,6 +26,7 @@
 # The Job fails if any row did, and a rerun skips what it already copied. After
 # fixing a row, replace the plan and run the Job again:
 #
+#   grep '^copy' plan.tsv > copy.tsv
 #   kubectl -n media create configmap downloads-rescue-plan --from-file=plan.tsv=copy.tsv --dry-run=client -o yaml | kubectl apply -f -
 #   kubectl replace --force -f hack/downloads-rescue/copy.yml
 #

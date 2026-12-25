@@ -83,23 +83,31 @@ def destination(lib, name, rel):
 	return Path(lib, 'media', *(rel.parts if len(rel.parts) > 1 else (Path(name).stem, rel.name)))
 
 
+def raise_error(e):
+	raise e
+
+
+def walk(root):
+	# Path.rglob and a bare os.walk skip unreadable directories, leaving files out of the plan unseen.
+	for dirpath, _, names in os.walk(root, onerror=raise_error):
+		yield from (Path(dirpath, n) for n in names)
+
+
 def plan():
 	sizes = {}
 	for lib in sorted(p for p in LIBRARIES.iterdir() if (p / 'media').is_dir()):
 		for title in (lib / 'media').iterdir():
 			FOLDERS.setdefault((lib.name, key(lib.name, title.name)), title.name)
-		for dirpath, _, names in os.walk(lib / 'media'):
-			for n in names:
-				p = Path(dirpath, n)
-				if p.suffix.lower() in VIDEO:
-					sizes.setdefault(p.stat().st_size, str(p.relative_to(LIBRARIES)))
+		for p in walk(lib / 'media'):
+			if p.suffix.lower() in VIDEO:
+				sizes.setdefault(p.stat().st_size, str(p.relative_to(LIBRARIES)))
 	rows = []
 	for root, default in ROOTS.items():
 		if not (SOURCE / root).is_dir():
 			continue
 		for entry in sorted((SOURCE / root).iterdir()):
 			name = entry.name
-			files = [entry] if entry.is_file() else sorted(p for p in entry.rglob('*') if p.is_file())
+			files = [entry] if entry.is_file() else sorted(p for p in walk(entry) if p.is_file())
 			start, subtitles = len(rows), []
 			for src in files:
 				ext = src.suffix.lower()
@@ -165,7 +173,8 @@ def copy_one(src, dest):
 
 def copy_file(src, dest):
 	if dest.exists():
-		return 'exists' if dest.stat().st_size == src.stat().st_size else 'FAILED: a different file holds the destination'
+		same = dest.stat().st_size == src.stat().st_size and sha256(dest) == sha256(src)
+		return 'exists' if same else 'FAILED: a different file holds the destination'
 	media = LIBRARIES / dest.relative_to(LIBRARIES).parts[0] / 'media'
 	owner = media.stat()
 	missing = [p for p in dest.parents if p != media and p.is_relative_to(media) and not p.exists()]
@@ -180,7 +189,8 @@ def copy_file(src, dest):
 			return 'FAILED: checksums differ'
 		os.chown(tmp, owner.st_uid, owner.st_gid)
 		os.chmod(tmp, 0o644)
-		os.replace(tmp, dest)
+		# A link, unlike a rename, fails rather than replace a file another writer put there meanwhile.
+		os.link(tmp, dest)
 	finally:
 		tmp.unlink(missing_ok=True)
 	return 'copied'
