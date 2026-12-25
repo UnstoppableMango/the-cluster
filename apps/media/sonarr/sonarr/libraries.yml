@@ -1,4 +1,4 @@
-# The whole claim, so torrents/ and media/ share a mount and imports hardlink.
+# Whole claims, so torrents/ and media/ share a mount and imports hardlink.
 apiVersion: apps/v1
 kind: Deployment
 metadata:
