@@ -9,5 +9,10 @@
 		"app": "prowlarr",
 		"url": "http://prowlarr:8000",
 		"country": "Canada"
+	},
+	{
+		"app": "deemix",
+		"url": "http://deemix:8000",
+		"country": "United States"
 	}
 ]

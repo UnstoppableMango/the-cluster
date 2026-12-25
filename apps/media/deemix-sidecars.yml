@@ -1,0 +1,32 @@
+# deemix's settings for the VPN and sign-in Components.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: deemix
+  namespace: media
+spec:
+  template:
+    spec:
+      initContainers:
+        # Listed first because a patch puts its items ahead of the rest, and
+        # pia-config must run before gluetun.
+        - name: pia-config
+          env:
+            # The Deezer account is American. Unverified against PIA's server
+            # list, like the default.
+            - name: PREFERRED_REGION
+              value: us_chicago
+        - name: gluetun
+          env:
+            - name: VPN_INPUT_PORTS
+              value: "4180"
+      containers:
+        - name: oauth2-proxy
+          env:
+            - name: OAUTH2_PROXY_UPSTREAMS
+              value: http://127.0.0.1:6595
+            - name: OAUTH2_PROXY_REDIRECT_URL
+              value: https://deemix.thecluster.lan/oauth2/callback
+            # deemix keeps its own readers, beside the media admins.
+            - name: OAUTH2_PROXY_ALLOWED_GROUPS
+              value: media-admins,deemix-readers,web-app-readers
