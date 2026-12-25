@@ -8,3 +8,4 @@ spec:
     - name: infra-monitoring-crds
     - name: infra-gateway-api
     - name: infra-sealed-secrets
+    - name: infra-configs-trust-bundle

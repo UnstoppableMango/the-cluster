@@ -132,3 +132,31 @@ spec:
     encoding: PKCS8
     size: 2048
     rotationPolicy: Always
+---
+# The listener in-cluster clients verify against the thecluster-lan-ca bundle.
+# Keycloak rereads the files hourly, so a renewal needs no restart.
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: keycloak-tls
+  namespace: keycloak
+spec:
+  secretName: keycloak-tls
+  issuerRef:
+    group: cert-manager.io
+    kind: ClusterIssuer
+    name: thecluster.lan
+  duration: 2160h0m0s # 90d
+  renewBefore: 360h0m0s # 15d
+  usages:
+    - server auth
+  privateKey:
+    algorithm: RSA
+    encoding: PKCS8
+    size: 2048
+    rotationPolicy: Always
+  dnsNames:
+    - keycloak-http
+    - keycloak-http.keycloak
+    - keycloak-http.keycloak.svc
+    - keycloak-http.keycloak.svc.cluster.local

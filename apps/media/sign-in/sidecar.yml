@@ -40,9 +40,11 @@ spec:
             - name: OAUTH2_PROXY_LOGIN_URL
               value: https://auth.thecluster.io/realms/thecluster/protocol/openid-connect/auth
             - name: OAUTH2_PROXY_REDEEM_URL
-              value: http://keycloak-http.keycloak.svc.cluster.local/realms/thecluster/protocol/openid-connect/token
+              value: https://keycloak-http.keycloak.svc.cluster.local/realms/thecluster/protocol/openid-connect/token
             - name: OAUTH2_PROXY_OIDC_JWKS_URL
-              value: http://keycloak-http.keycloak.svc.cluster.local/realms/thecluster/protocol/openid-connect/certs
+              value: https://keycloak-http.keycloak.svc.cluster.local/realms/thecluster/protocol/openid-connect/certs
+            - name: OAUTH2_PROXY_PROVIDER_CA_FILES
+              value: /etc/thecluster-lan/ca.crt
             - name: OAUTH2_PROXY_CODE_CHALLENGE_METHOD
               value: S256
             - name: OAUTH2_PROXY_EMAIL_DOMAINS
@@ -58,6 +60,10 @@ spec:
           ports:
             - containerPort: 4180
               name: http-sign-in
+          volumeMounts:
+            - name: thecluster-lan-ca
+              mountPath: /etc/thecluster-lan
+              readOnly: true
           resources:
             requests:
               cpu: 10m
@@ -80,3 +86,7 @@ spec:
             allowPrivilegeEscalation: false
             capabilities:
               drop: [ALL]
+      volumes:
+        - name: thecluster-lan-ca
+          configMap:
+            name: thecluster-lan-ca
