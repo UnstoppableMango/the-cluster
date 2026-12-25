@@ -2,6 +2,7 @@
   perSystem =
     {
       self',
+      inputs',
       pkgs,
       lib,
       ...
@@ -14,10 +15,36 @@
         validate-flux = callPackage ./validate.nix { };
         cert-manager-crds = callPackage ./cert-manager-crds.nix { };
         thecluster-crds = callPackage ./crds.nix { inherit kubelib; };
+
+        # The minor is the one cairn runs on rosequartz, versions.kubernetes in nixos' clan/rosequartz-cluster.nix.
+        manifests = callPackage ./manifests.nix {
+          inherit pkgs;
+          kubeVersion = inputs'.kubepkgs.legacyPackages.kubernetes."1.37".kubectl.version;
+        };
+
+        # Compares the rendered apps with the cluster the current kubeconfig points at.
+        diff = pkgs.writeShellApplication {
+          name = "diff";
+          runtimeInputs = [ pkgs.kubectl ];
+          text = ''
+            mapfile -t trees < <(find -L ${packages.manifests} -mindepth 1 -maxdepth 1 -not -name clusters)
+            exec kubectl diff --recursive "''${trees[@]/#/--filename=}" "$@"
+          '';
+        };
       };
     in
     {
       inherit packages;
+
+      # A file is named for its object's kind, namespace and name, so two apps rendering one object share a file name.
+      checks.manifests-unique = pkgs.runCommand "manifests-unique-check" { } ''
+        twice=$(find -L ${packages.manifests} -path '*/clusters' -prune -o -type f -printf '%f\n' | sort | uniq -d)
+        if [ -n "$twice" ]; then
+          echo "rendered by more than one app:" $twice >&2
+          exit 1
+        fi
+        touch $out
+      '';
 
       checks.validate-flux =
         let
