@@ -5,6 +5,7 @@ resources:
   - certificate.yml
   - credentials-sealed.yml
   - pg-credentials-sealed.yml
+  - signing-key-sealed.yml
   - helm-repository.yml
   - postgres-cluster.yml
   - helm-release.yml
