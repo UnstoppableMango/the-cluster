@@ -25,6 +25,14 @@ if [ "$kind" = clean ]; then
 fi
 dest="$3"
 
+# Refuse a source that anything else still uses: a PV other than ours that
+# names it, or an rbd client still watching the image.
+in_use() {
+	kubectl get pv -o jsonpath='{range .items[*]}{.metadata.name} {.spec.csi.volumeHandle} {.spec.csi.volumeAttributes.imageName} {.spec.csi.volumeAttributes.subvolumeName}{"\n"}{end}' |
+		grep -v '^archive-source-' | grep -F -- "$1" && return
+	[ "$kind" = rbd ] && "${tools[@]}" rbd status "unsafe-metadata/$1" | grep -A1 '^Watchers:' | grep -q watcher=
+}
+
 case "$kind" in
 rbd)
 	image="$("${tools[@]}" rbd ls unsafe-metadata | grep "^csi-vol-$ref")"
@@ -33,6 +41,10 @@ rbd)
 		exit 1
 	}
 	id="$ref" name="$image"
+	! in_use "$image" || {
+		echo "$image is in use" >&2
+		exit 1
+	}
 	# The images have no CSI omap entry, so they are static volumes named by
 	# image. ext4 refuses a read-only mount whose journal needs replay, so a
 	# mount that succeeds shows the whole filesystem. NOLOAD=1 mounts it anyway
@@ -56,6 +68,10 @@ rbd)
 	;;
 cephfs)
 	uuid="${ref#csi-vol-}" id="${uuid%%-*}" name="$ref"
+	! in_use "$uuid" || {
+		echo "$ref is in use" >&2
+		exit 1
+	}
 	# The subvolume keeps its CSI omap entry, so it is named by the handle the
 	# old cluster's PV used: filesystem 3 is `replicated`.
 	source="  csi:
