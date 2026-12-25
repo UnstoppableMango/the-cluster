@@ -6,6 +6,7 @@ spec:
   path: ./apps/media
   dependsOn:
     - name: infra-sealed-secrets
+    - name: infra-configs-trust-bundle
     - name: infra-configs-metallb
     - name: infra-configs-rook-ceph-storage
     - name: infra-nginx-gateway

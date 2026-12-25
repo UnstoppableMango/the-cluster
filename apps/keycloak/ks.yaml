@@ -8,6 +8,7 @@ spec:
   dependsOn:
     - name: infra-sealed-secrets
     - name: infra-cert-manager
+    - name: infra-configs-cert-manager
     - name: infra-cnpg-system
     - name: infra-configs-rook-ceph-storage
     - name: infra-nginx-gateway

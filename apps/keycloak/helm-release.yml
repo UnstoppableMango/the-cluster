@@ -28,6 +28,11 @@ spec:
       - start
     http:
       relativePath: /
+      # The management port serves TLS once the main listener has a certificate.
+      internalScheme: HTTPS
+    # In-cluster clients use this port. The gateway and Anubis stay on 80.
+    service:
+      httpsPort: 443
     proxy:
       enabled: true
       mode: xforwarded
@@ -56,6 +61,10 @@ spec:
       - name: KC_DB_URL_PROPERTIES
         value: >-
           ?ssl=true&sslmode=verify-full&sslrootcert=/opt/unmango/postgres/certs/ca.crt&sslcert=/opt/unmango/postgres/certs/tls.crt&sslkey=/opt/unmango/postgres/certs/tls.key
+      - name: KC_HTTPS_CERTIFICATE_FILE
+        value: /opt/unmango/tls/tls.crt
+      - name: KC_HTTPS_CERTIFICATE_KEY_FILE
+        value: /opt/unmango/tls/tls.key
       - name: JAVA_OPTS_APPEND
         value: -Djgroups.dns.query={{ include "keycloak.fullname" . }}-headless
     extraEnvFrom: |
@@ -66,9 +75,16 @@ spec:
         secret:
           secretName: keycloak-postgres-cert
           defaultMode: 0440
+      - name: tls
+        secret:
+          secretName: keycloak-tls
+          defaultMode: 0440
     extraVolumeMounts: |
       - name: postgres-cert
         mountPath: /opt/unmango/postgres/certs
+        readOnly: true
+      - name: tls
+        mountPath: /opt/unmango/tls
         readOnly: true
     ingress:
       enabled: false
