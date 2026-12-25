@@ -1,0 +1,50 @@
+# The old downloads image, read-only through its own Retain PV, so deleting
+# these objects never touches it. noload keeps ext4 from replaying its journal.
+# The image has no CSI omap entry, so it is a static volume named by image.
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: downloads-rbd-source
+spec:
+  capacity:
+    storage: 6Ti
+  accessModes:
+    - ReadWriteOnce
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: ""
+  mountOptions:
+    - noload
+  claimRef:
+    namespace: media
+    name: downloads-rbd-source
+  csi:
+    driver: rook-ceph.rbd.csi.ceph.com
+    readOnly: true
+    fsType: ext4
+    volumeHandle: csi-vol-d5ab2f9f-5c43-4fb9-966e-dca6c339c9a2
+    nodeStageSecretRef:
+      name: rook-csi-rbd-node
+      namespace: rook-ceph
+    volumeAttributes:
+      clusterID: rook-ceph
+      staticVolume: "true"
+      pool: unsafe-metadata
+      dataPool: unsafe-data
+      journalPool: unsafe-metadata
+      imageName: csi-vol-d5ab2f9f-5c43-4fb9-966e-dca6c339c9a2
+      imageFeatures: layering
+      imageFormat: "2"
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: downloads-rbd-source
+  namespace: media
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: ""
+  volumeName: downloads-rbd-source
+  resources:
+    requests:
+      storage: 6Ti

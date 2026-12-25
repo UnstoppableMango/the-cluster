@@ -1,0 +1,66 @@
+# Copies every `copy` row of the reviewed plan; see kustomization.yaml.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: downloads-copy
+  namespace: media
+spec:
+  backoffLimit: 0
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: copy
+          image: python:3.13.3-alpine3.20
+          command: ["python3", "-I", "/rescue/rescue.py", "copy", "/plan/plan.tsv"]
+          resources:
+            requests:
+              cpu: 500m
+              memory: 128Mi
+            limits:
+              cpu: "2"
+              memory: 512Mi
+          volumeMounts:
+            - name: rescue
+              mountPath: /rescue
+            - name: plan
+              mountPath: /plan
+            - name: source
+              mountPath: /source
+              readOnly: true
+            - name: movies
+              mountPath: /libraries/movies
+            - name: movies4k
+              mountPath: /libraries/movies4k
+            - name: tv
+              mountPath: /libraries/tv
+            - name: tv4k
+              mountPath: /libraries/tv4k
+            - name: anime
+              mountPath: /libraries/anime
+      volumes:
+        - name: rescue
+          configMap:
+            name: downloads-rescue
+        - name: plan
+          configMap:
+            name: downloads-rescue-plan
+        - name: source
+          persistentVolumeClaim:
+            claimName: downloads-rbd-source
+            readOnly: true
+        - name: movies
+          persistentVolumeClaim:
+            claimName: movies
+        - name: movies4k
+          persistentVolumeClaim:
+            claimName: movies4k
+        - name: tv
+          persistentVolumeClaim:
+            claimName: tv
+        - name: tv4k
+          persistentVolumeClaim:
+            claimName: tv4k
+        - name: anime
+          persistentVolumeClaim:
+            claimName: anime

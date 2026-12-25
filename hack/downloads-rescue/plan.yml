@@ -1,0 +1,65 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: downloads-plan
+  namespace: media
+spec:
+  backoffLimit: 0
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: plan
+          image: python:3.13.3-alpine3.20
+          command: ["python3", "-I", "/rescue/rescue.py", "plan"]
+          resources:
+            requests:
+              cpu: 100m
+              memory: 64Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
+          volumeMounts:
+            - name: rescue
+              mountPath: /rescue
+            - name: source
+              mountPath: /source
+              readOnly: true
+            - name: movies
+              mountPath: /libraries/movies
+              readOnly: true
+            - name: movies4k
+              mountPath: /libraries/movies4k
+              readOnly: true
+            - name: tv
+              mountPath: /libraries/tv
+              readOnly: true
+            - name: tv4k
+              mountPath: /libraries/tv4k
+              readOnly: true
+            - name: anime
+              mountPath: /libraries/anime
+              readOnly: true
+      volumes:
+        - name: rescue
+          configMap:
+            name: downloads-rescue
+        - name: source
+          persistentVolumeClaim:
+            claimName: downloads-rbd-source
+            readOnly: true
+        - name: movies
+          persistentVolumeClaim:
+            claimName: movies
+        - name: movies4k
+          persistentVolumeClaim:
+            claimName: movies4k
+        - name: tv
+          persistentVolumeClaim:
+            claimName: tv
+        - name: tv4k
+          persistentVolumeClaim:
+            claimName: tv4k
+        - name: anime
+          persistentVolumeClaim:
+            claimName: anime
