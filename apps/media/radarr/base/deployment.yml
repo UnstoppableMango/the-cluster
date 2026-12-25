@@ -1,0 +1,119 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: radarr
+  namespace: media
+  labels:
+    thecluster.io/vpn: pia
+    thecluster.io/sign-in: keycloak
+spec:
+  replicas: 1
+  # The config claim is ReadWriteOncePod.
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: radarr
+  template:
+    metadata:
+      annotations:
+        kubectl.kubernetes.io/default-container: radarr
+      labels:
+        app.kubernetes.io/name: radarr
+        thecluster.io/workload: interactive
+    spec:
+      # No fsGroup: the kubelet would chown the library recursively.
+      dnsConfig:
+        options:
+          - name: ndots
+            value: "1"
+      initContainers:
+        # Gives the app's user a fresh config claim, which the CSI driver
+        # creates owned by root.
+        - name: config-owner
+          image: lscr.io/linuxserver/radarr:6.4.4.10685-ls327
+          command: ["chown", "1000:1000", "/config"]
+          securityContext:
+            runAsUser: 0
+            readOnlyRootFilesystem: true
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+              add: [CHOWN]
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              cpu: 100m
+              memory: 32Mi
+          volumeMounts:
+            - name: config
+              mountPath: /config
+      containers:
+        - name: radarr
+          image: lscr.io/linuxserver/radarr:6.4.4.10685-ls327
+          env:
+            - name: TZ
+              value: America/Chicago
+            # Signed in by the oauth2-proxy sidecar; the API still needs the key.
+            - name: RADARR__AUTH__METHOD
+              value: External
+            - name: RADARR__AUTH__APIKEY
+              valueFrom:
+                secretKeyRef:
+                  name: arr-api-keys
+                  key: radarr
+            - name: RADARR__LOG__DBENABLED
+              value: "False"
+          # Non-root and read-only, so linuxserver's init skips PUID and PGID.
+          # The same user as qBittorrent's, so imports can hardlink its files.
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1000
+            runAsGroup: 1000
+            readOnlyRootFilesystem: true
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+          resources:
+            requests:
+              cpu: 50m
+              memory: 256Mi
+            limits:
+              memory: 1Gi
+          # Resolving a cluster name catches a pod whose DNS broke when
+          # gluetun restarted.
+          livenessProbe:
+            exec:
+              command:
+                - sh
+                - -c
+                - nslookup kubernetes.default.svc.cluster.local && curl -fsS -o /dev/null http://localhost:7878/ping
+            timeoutSeconds: 10
+            periodSeconds: 30
+          readinessProbe:
+            httpGet:
+              path: /ping
+              port: 7878
+            periodSeconds: 10
+          ports:
+            - containerPort: 7878
+              name: http-api
+          volumeMounts:
+            - name: config
+              mountPath: /config
+            # s6 writes its services here, and must be able to exec them.
+            - name: run
+              mountPath: /run
+            - name: tmp
+              mountPath: /tmp
+      # ../hd and ../4k add the config claim and the library.
+      volumes:
+        - name: run
+          emptyDir:
+            medium: Memory
+            sizeLimit: 64Mi
+        - name: tmp
+          emptyDir:
+            sizeLimit: 256Mi
