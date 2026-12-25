@@ -1,0 +1,24 @@
+# The config claim, and the whole library at qBittorrent's path, so an import
+# can hardlink torrents/ into media/. The claims sit in ../config-pvcs.yml
+# rather than the base, because kustomize pointed both instances at the 4K
+# claim when the base held it.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: radarr
+  namespace: media
+spec:
+  template:
+    spec:
+      containers:
+        - name: radarr
+          volumeMounts:
+            - name: library
+              mountPath: /data/movies
+      volumes:
+        - name: config
+          persistentVolumeClaim:
+            claimName: radarr-config
+        - name: library
+          persistentVolumeClaim:
+            claimName: movies

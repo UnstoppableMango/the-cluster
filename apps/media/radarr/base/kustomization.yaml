@@ -1,0 +1,9 @@
+# Radarr, built once per library by ../hd and ../4k.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - deployment.yml
+  - service.yml
+  - httproute.yml
+patches:
+  - path: sidecars.yml
