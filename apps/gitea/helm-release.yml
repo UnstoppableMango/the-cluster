@@ -105,6 +105,9 @@ spec:
       size: 20Gi
       accessModes:
         - ReadWriteOnce
+    signing:
+      enabled: true
+      existingSecret: gitea-signing-key
     gitea:
       admin:
         existingSecret: gitea-credentials
@@ -138,6 +141,16 @@ spec:
         queue:
           TYPE: redis
           CONN_STR: redis://redis.gitea.svc.cluster.local:6379/2
+        # The defaults sign only for users with a key and 2FA, and merges only of
+        # signed commits, so unsigned pushes would still make unsignable merges.
+        repository.signing:
+          SIGNING_KEY: F7AF09071114B8105033768F511966E22FE5E27F
+          SIGNING_NAME: Gitea
+          SIGNING_EMAIL: gitea@noreply.gitea.thecluster.io
+          INITIAL_COMMIT: always
+          CRUD_ACTIONS: always
+          WIKI: always
+          MERGES: always
       oauth:
         - name: GitHub
           provider: github
