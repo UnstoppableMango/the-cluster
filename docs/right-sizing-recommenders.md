@@ -12,11 +12,11 @@ Each tool fails at least one criterion that matters here, and the recorded serie
 
 | Tool                     | Flux                        | Data source                         | Interactive vs Batch         | Coverage                       | Cost                                    |
 | ------------------------ | --------------------------- | ----------------------------------- | ---------------------------- | ------------------------------ | --------------------------------------- |
-| VPA, `updateMode: "Off"` | Safe                        | Own history, 8 days                 | One strategy per recommender | No init containers or sidecars | Recommender pod, CRDs, a VPA per workload |
+| VPA, `updateMode: "Off"` | Safe                        | Own history, 8 days                 | One strategy per recommender | No init containers             | Recommender pod, CRDs, a VPA per workload |
 | Goldilocks               | Safe, but writes VPAs       | VPA's                               | No                           | Same as VPA                    | VPA recommender, controller, dashboard  |
-| KRR                      | Safe as a CLI               | Existing Prometheus, 14 days        | Only with custom Python      | Main containers only           | A CronJob or a manual run               |
+| KRR                      | Safe as a CLI               | Existing Prometheus, 14 days        | Only with custom Python      | No init containers             | A CronJob or a manual run               |
 | resizeback (PRs)         | No Flux support             | VPA, or KRR JSON                    | No                           | No init containers or CronJobs | Operator, CRDs, a Git credential        |
-| Recorded series (today)  | Safe, read only             | Existing Prometheus and `longterm`  | Yes, by label                | Init containers included       | Already running                         |
+| Recorded series (today)  | Safe, read only             | Existing Prometheus and `longterm`  | After a label join           | Init containers included       | Already running                         |
 
 Source permalinks are pinned to the commits read on 2026-12-25:
 [kubernetes/autoscaler `e74ca6b`](https://github.com/kubernetes/autoscaler/tree/e74ca6b38ff380c6d4a5023b25285657e3ba8ed5/vertical-pod-autoscaler),
@@ -33,6 +33,7 @@ Source permalinks are pinned to the commits read on 2026-12-25:
   `longterm` keeps only the federated recorded series, for 90 days.
 - **Interactive vs Batch:** `CONTEXT.md` defines both kinds.
   A Batch request is steady-state use, with a CPU limit.
+  A workload that holds a leader lease or serves a dataplane omits the CPU limit, whatever its kind.
   An Interactive request covers the burst, with no CPU limit.
   The pod-template label `thecluster.io/workload: interactive` marks the kind.
 - **Coverage:** the sweeps (#5111 to #5114) found that init containers, sidecars and hook jobs miss requests most often.
@@ -57,9 +58,10 @@ A second recommender with other flags can run under its own `--recommender-name`
 The choice is made in each VPA object, not from the pod-template label.
 The minimum recommendation is 25m CPU and 250 MB memory per pod, far above the 10m/32Mi floor in `AGENTS.md`, until a flag lowers it ([flags.md#L121-L122](https://github.com/kubernetes/autoscaler/blob/e74ca6b38ff380c6d4a5023b25285657e3ba8ed5/vertical-pod-autoscaler/docs/flags.md#L121-L122)).
 
-**Coverage: main containers only.**
+**Coverage: no init containers.**
 The recommender drops every sample from an init container ([cluster_feeder.go#L497-L501](https://github.com/kubernetes/autoscaler/blob/e74ca6b38ff380c6d4a5023b25285657e3ba8ed5/vertical-pod-autoscaler/pkg/recommender/input/cluster_feeder.go#L497-L501)).
 Native sidecars are init containers, so they get no recommendation either.
+Ordinary sidecars under `containers` are covered.
 A hook Job gets one only if a VPA targets it, and Helm usually deletes the Job after it runs.
 
 **Cost:** a recommender Deployment, the VerticalPodAutoscaler and VerticalPodAutoscalerCheckpoint CRDs, and metrics-server, which rosequartz already runs.
@@ -106,13 +108,13 @@ That is neither kind: Batch wants a CPU limit, and the memory limit in `AGENTS.m
 `--selector` filters on the workload's own labels, which it passes to the list call ([kubernetes/\_\_init\_\_.py#L303](https://github.com/robusta-dev/krr/blob/d1ea9c995c78297f4a22a1db957aa008bf92757c/robusta_krr/core/integrations/kubernetes/__init__.py#L303)), and the scanned object carries only `metadata.labels` ([kubernetes/\_\_init\_\_.py#L241-L246](https://github.com/robusta-dev/krr/blob/d1ea9c995c78297f4a22a1db957aa008bf92757c/robusta_krr/core/integrations/kubernetes/__init__.py#L241-L246)).
 The kind label is on the pod template, so a split by kind needs a custom strategy ([README.md#L112](https://github.com/robusta-dev/krr/blob/d1ea9c995c78297f4a22a1db957aa008bf92757c/README.md#L112)) that reaches into a private attribute for the template.
 
-**Coverage: main containers only.**
-Every lister reads `spec.template.spec.containers` and never `initContainers` ([kubernetes/\_\_init\_\_.py#L419-L535](https://github.com/robusta-dev/krr/blob/d1ea9c995c78297f4a22a1db957aa008bf92757c/robusta_krr/core/integrations/kubernetes/__init__.py#L419-L535)).
+**Coverage: no init containers.**
+Every lister reads `spec.template.spec.containers` and never `initContainers`, so it covers ordinary sidecars but not native ones ([kubernetes/\_\_init\_\_.py#L419-L535](https://github.com/robusta-dev/krr/blob/d1ea9c995c78297f4a22a1db957aa008bf92757c/robusta_krr/core/integrations/kubernetes/__init__.py#L419-L535)).
 It does list Jobs and CronJobs, but a deleted hook Job is no longer there to list.
 
 **Cost:** nothing that runs all the time.
 nixpkgs packages it, at 1.28.0 on the commit read ([package.nix](https://github.com/NixOS/nixpkgs/blob/23bf3288d87fd6d46b0f2ef6e7050b770839f5d6/pkgs/by-name/kr/krr/package.nix)), and it pins Pydantic 1 to stay on Python 3.13.
-Prometheus is LAN-only, so a run happens in the cluster or through Remote Control on hades, the same as `right-sizing/storage-usage.py` today.
+Prometheus is LAN-only, so a run happens in the cluster or through Remote Control on hades, the same as the Prometheus queries the sweeps ran.
 
 ## Tools that open pull requests
 
@@ -142,7 +144,8 @@ Commercial products that open pull requests were not scored: each needs a vendor
 - current requests, and a series for each request that is missing;
 - the 14-day p95 of CPU and memory, recomputed hourly.
 
-`workload-cpu-rules.yml` carries `label_thecluster_io_workload` from kube-state-metrics, so the kind is already a label on the series.
+Only the throttling series in `workload-cpu-rules.yml` carry `label_thecluster_io_workload`, joined from `kube_pod_labels`.
+The usage and request series do not carry it yet.
 The series are keyed on the owning workload through `namespace_workload_pod:kube_pod_owner:relabel`, so a replaced pod keeps its history.
 Hook Jobs show up for the time they ran.
 None of the tools above sees more than this, and each sees less.
@@ -152,12 +155,17 @@ None of the tools above sees more than this, and each sees less.
 Add the recommendation itself as recording rules, and show it beside the current request on the Workload resources dashboard.
 This is a sketch for a follow-up ticket, not part of this change.
 
+- **Kind label:** join `kube_pod_labels{job="kube-state-metrics"}` at pod level with `group_left (label_thecluster_io_workload)` before aggregation, as `workload-cpu-rules.yml` does, and keep the label in the usage rules.
+  An empty value is a Batch workload.
+
 - **Batch:** CPU request is the 14-day p95 of the CPU rate, rounded up.
   Memory request is the 14-day p95 of the working set.
 - **Interactive:** CPU request is the 14-day peak of the CPU rate, which needs a `max_over_time` rule beside the p95 one.
   Memory request is the 14-day peak.
 - **Both:** floor at 10m and 32Mi, as `AGENTS.md` says.
-  Memory limit is two to three times the 14-day peak, or the 90-day peak from `longterm` when that is higher.
+  Memory limit is two to three times the 14-day peak.
+  `longterm` evaluates no rules, so a rule cannot see the 90-day peak.
+  The dashboard can show it beside the rule, as `max_over_time` over `longterm`'s `max_1d` series.
 
 The rules are tested with `promtool` through `checks.prometheus-rules`, like the existing ones.
 A person, or an agent working a sweep ticket, still edits the manifests and opens the pull request, so Flux stays the only writer.
