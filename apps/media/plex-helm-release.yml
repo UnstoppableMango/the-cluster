@@ -37,35 +37,6 @@ spec:
           # Concurrent transcodes beside CI: audio, muxing and subtitle burn-in stay on the CPU.
           cpu: "2"
           memory: 5Gi
-    # Keeps Plex's caches out of the Velero backups of the config claim. The
-    # data mover's Kopia uploader skips what the volume's .kopiaignore lists.
-    extraInitContainers:
-      - name: backup-excludes
-        image: docker.io/library/busybox:1.38.0
-        command:
-          - /bin/sh
-          - -c
-          - |
-            cat > /config/.kopiaignore <<'EOF'
-            /Library/Application Support/Plex Media Server/Cache/
-            /Library/Application Support/Plex Media Server/Codecs/
-            /Library/Application Support/Plex Media Server/Crash Reports/
-            /Library/Application Support/Plex Media Server/Diagnostics/
-            /Library/Application Support/Plex Media Server/Drivers/
-            /Library/Application Support/Plex Media Server/Logs/
-            /Library/Application Support/Plex Media Server/Media/
-            /Library/Application Support/Plex Media Server/Plug-in Support/Caches/
-            /Library/Application Support/Plex Media Server/Updates/
-            EOF
-        volumeMounts:
-          - name: pms-config
-            mountPath: /config
-        resources:
-          requests:
-            cpu: 10m
-            memory: 32Mi
-          limits:
-            memory: 32Mi
     image:
       registry: index.docker.io
       repository: plexinc/pms-docker

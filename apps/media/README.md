@@ -3,9 +3,8 @@
 ## Plex backups
 
 Velero's daily schedules take `plex-config-v2` to Backblaze and the in-cluster store.
-Plex's caches and generated thumbnails are left out: the `backup-excludes` init container writes them to `/config/.kopiaignore`, which Velero's Kopia data mover reads.
-They regenerate on their own, so a restored server shows missing preview thumbnails until Plex's scheduled tasks rebuild them.
-`Metadata/` is kept, because it holds custom artwork, and refetching the rest is slow.
+The whole claim is backed up, caches and preview thumbnails included, because Velero cannot exclude paths inside a volume.
+If the backups grow too large, move `Media/`, where the thumbnails live, onto a claim with no backup labels.
 
 The snapshot is only crash-consistent, which SQLite recovers from like a power cut.
 Plex also copies its databases every three days to dated files beside them in `Plug-in Support/Databases/`, which the backup includes.
