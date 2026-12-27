@@ -57,10 +57,11 @@ spec:
           resources:
             requests:
               cpu: 10m
-              memory: 80Mi
+              # Idle is 51-73Mi, but the startup rescan (e2dsa, e2ts) peaked
+              # near 180Mi after 2026-12-24's worker caps, and an Interactive
+              # request covers that burst.
+              memory: 256Mi
             limits:
-              # Indexing (e2dsa, e2ts) the 5.5T anime library copied in on
-              # 2026-12-20 OOMs at 192Mi; the 14-day sizing predates it.
               memory: 512Mi
       volumes:
         - name: config
