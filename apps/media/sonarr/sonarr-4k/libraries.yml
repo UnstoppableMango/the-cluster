@@ -1,0 +1,28 @@
+# Its own API key and config claim, and the whole tv4k claim, so torrents/ and
+# media/ share a mount and imports hardlink.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sonarr
+  namespace: media
+spec:
+  template:
+    spec:
+      containers:
+        - name: sonarr
+          env:
+            - name: SONARR__AUTH__APIKEY
+              valueFrom:
+                secretKeyRef:
+                  name: arr-api-keys
+                  key: sonarr-4k
+          volumeMounts:
+            - name: tv4k
+              mountPath: /data/tv4k
+      volumes:
+        - name: config
+          persistentVolumeClaim:
+            claimName: sonarr-4k-config
+        - name: tv4k
+          persistentVolumeClaim:
+            claimName: tv4k

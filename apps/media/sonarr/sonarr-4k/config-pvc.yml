@@ -1,0 +1,21 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: sonarr-4k-config
+  namespace: media
+  labels:
+    app.kubernetes.io/name: sonarr
+    app.kubernetes.io/instance: sonarr-4k
+    backup.thecluster.io/schedule: daily
+    backup.thecluster.io/backblaze: 'true'
+    backup.thecluster.io/thecluster: 'true'
+  # Reverting this app must not delete its settings.
+  annotations:
+    kustomize.toolkit.fluxcd.io/prune: disabled
+spec:
+  storageClassName: standard-rwo
+  accessModes:
+    - ReadWriteOncePod
+  resources:
+    requests:
+      storage: 5Gi

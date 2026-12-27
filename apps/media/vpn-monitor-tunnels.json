@@ -21,6 +21,16 @@
 		"country": "Canada"
 	},
 	{
+		"app": "sonarr",
+		"url": "http://sonarr:8000",
+		"country": "Canada"
+	},
+	{
+		"app": "sonarr-4k",
+		"url": "http://sonarr-4k:8000",
+		"country": "Canada"
+	},
+	{
 		"app": "deemix",
 		"url": "http://deemix:8000",
 		"country": "United States"
