@@ -1,10 +1,12 @@
 # Keycloak sign-in for every media UI: an oauth2-proxy sidecar admitting the
 # media-admins group, unless the pod names its own groups. A Deployment opts in with the label
-# `thecluster.io/sign-in: keycloak`.
+# `thecluster.io/sign-in: keycloak`, and its HTTPRoute goes in
+# proxy-settings-policy.yml.
 apiVersion: kustomize.config.k8s.io/v1alpha1
 kind: Component
 resources:
   - oauth2-proxy-sealed.yml
+  - proxy-settings-policy.yml
 patches:
   - path: sidecar.yml
     target:

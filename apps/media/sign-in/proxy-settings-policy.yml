@@ -1,0 +1,34 @@
+# oauth2-proxy's callback sets session cookies holding Keycloak's tokens, which
+# overflow nginx's default 4k header buffer and turn the redirect into a 502.
+# nginx needs busyBuffersSize at least one buffer, and less than all of them.
+apiVersion: gateway.nginx.org/v1alpha1
+kind: ProxySettingsPolicy
+metadata:
+  name: sign-in
+  namespace: media
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: prowlarr
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: sonarr
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: sonarr-4k
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: radarr
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: radarr-4k
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: deemix
+  buffering:
+    bufferSize: 16k
+    buffers:
+      number: 4
+      size: 16k
+    busyBuffersSize: 32k
