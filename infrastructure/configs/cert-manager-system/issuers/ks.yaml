@@ -7,4 +7,5 @@ spec:
   # Not infra-cert-manager, which would also block on the unrelated csi-driver.
   dependsOn:
     - name: infra-cert-manager-crds
-    - name: infra-sealed-secrets
+    # The private CA's Secret is an ExternalSecret against pki-keyvault.
+    - name: infra-configs-external-secrets
