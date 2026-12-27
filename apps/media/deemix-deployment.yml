@@ -1,0 +1,112 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: deemix
+  namespace: media
+  labels:
+    thecluster.io/vpn: pia
+    thecluster.io/sign-in: keycloak
+spec:
+  replicas: 1
+  # Two copies would download the same queue into one folder.
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: deemix
+  template:
+    metadata:
+      # The sign-in Component's sidecar lands first in the list.
+      annotations:
+        kubectl.kubernetes.io/default-container: deemix
+      labels:
+        app.kubernetes.io/name: deemix
+        thecluster.io/workload: interactive
+    spec:
+      # No fsGroup: the kubelet would chown the music library recursively.
+      dnsConfig:
+        options:
+          - name: ndots
+            value: "1"
+      containers:
+        - name: deemix
+          image: ghcr.io/bambanah/deemix:v5.0.2
+          # The image's s6 init chowns the library and switches users as root,
+          # so run the server directly, as the app's user, from a config
+          # seeded fresh on every start.
+          command: ["sh", "-c"]
+          args:
+            - cp /seed/config.json /seed/login.json /config/ && exec node /app/packages/webui/dist/main.js
+          workingDir: /app/packages/webui
+          env:
+            - name: DEEMIX_DATA_DIR
+              value: /config/
+            # Only oauth2-proxy, in this pod, reaches the server.
+            - name: DEEMIX_HOST
+              value: 127.0.0.1
+            # The Host oauth2-proxy passes on.
+            - name: DEEMIX_ALLOWED_HOSTS
+              value: deemix.thecluster.lan
+            - name: DEEMIX_SINGLE_USER
+              value: "true"
+            - name: NODE_ENV
+              value: production
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1000
+            runAsGroup: 1000
+            readOnlyRootFilesystem: true
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              memory: 1Gi
+          # Resolving a cluster name catches a pod whose DNS broke when
+          # gluetun restarted.
+          livenessProbe:
+            exec:
+              command:
+                - sh
+                - -c
+                - nslookup kubernetes.default.svc.cluster.local && curl -fsS -o /dev/null http://127.0.0.1:6595/
+            timeoutSeconds: 10
+            periodSeconds: 30
+          # exec, not httpGet: the server listens only on loopback.
+          readinessProbe:
+            exec:
+              command: ["curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:6595/"]
+            periodSeconds: 10
+          volumeMounts:
+            - name: config
+              mountPath: /config
+            - name: seed
+              mountPath: /seed
+              readOnly: true
+            - name: music
+              mountPath: /downloads
+              subPath: shared
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        # Losing a queue or a UI setting on restart is fine: the settings that
+        # matter come from the seed.
+        - name: config
+          emptyDir:
+            sizeLimit: 256Mi
+        - name: seed
+          projected:
+            sources:
+              - configMap:
+                  name: deemix-config
+              - secret:
+                  name: deemix
+        - name: music
+          persistentVolumeClaim:
+            claimName: music
+        - name: tmp
+          emptyDir:
+            sizeLimit: 1Gi

@@ -1,6 +1,7 @@
 # Applied to every opted-in Deployment by kustomization.yaml, so the name here
 # is a placeholder. Each pod sets OAUTH2_PROXY_UPSTREAMS and
 # OAUTH2_PROXY_REDIRECT_URL in its own patch, and opens 4180 in its gluetun.
+# deemix also sets OAUTH2_PROXY_ALLOWED_GROUPS, to keep its readers.
 apiVersion: apps/v1
 kind: Deployment
 metadata:

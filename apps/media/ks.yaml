@@ -9,3 +9,4 @@ spec:
     - name: infra-configs-metallb
     - name: infra-configs-rook-ceph-storage
     - name: infra-nginx-gateway
+    - name: infra-configs-external-secrets
