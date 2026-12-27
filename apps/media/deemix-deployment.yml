@@ -36,7 +36,7 @@ spec:
           # seeded fresh on every start.
           command: ["sh", "-c"]
           args:
-            - cp /seed/config.json /seed/login.json /config/ && exec node /app/packages/webui/dist/main.js
+            - cp /seed/config.json /seed/login.json /config/ && mkdir -p /config/spotify && cp /seed/spotify.json /config/spotify/config.json && exec node /app/packages/webui/dist/main.js
           workingDir: /app/packages/webui
           env:
             - name: DEEMIX_DATA_DIR
