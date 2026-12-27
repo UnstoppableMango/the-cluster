@@ -28,6 +28,10 @@ _Avoid_: users, tenants, customers
 A person outside the household with a Keycloak account, let into only the services that name them, such as coworkers shown Backstage.
 _Avoid_: external user, demo user
 
+**Visitor**:
+A person with no account who reaches a public service through a link someone in the household gave them, such as a watch party room.
+_Avoid_: anonymous user, public user
+
 **Break-glass admin**:
 A local administrator account inside a service that works when Keycloak does not.
 _Avoid_: root, emergency user
