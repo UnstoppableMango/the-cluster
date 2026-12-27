@@ -138,6 +138,10 @@ spec:
                   mountPath: /home/runner/_work
                 - name: dind-sock
                   mountPath: /var/run
+                # For jobs that call a cluster Service over TLS, as iam's pulumi does.
+                - name: thecluster-lan-ca
+                  mountPath: /etc/thecluster-lan
+                  readOnly: true
           volumes:
             - name: docker
               emptyDir: {}

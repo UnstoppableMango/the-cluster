@@ -17,6 +17,10 @@ spec:
     kind: ClusterIssuer
     name: thecluster.io
   secretName: thecluster.lan
+  # The trust bundle holds only this certificate, so a new key at renewal would
+  # leave every certificate it signed unverifiable until reissued.
+  privateKey:
+    rotationPolicy: Never
 ---
 apiVersion: cert-manager.io/v1
 kind: ClusterIssuer

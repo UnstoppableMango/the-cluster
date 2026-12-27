@@ -49,9 +49,10 @@ spec:
           # Grafana calls these two directly: the public host sits behind Cloudflare
           # and Anubis.
           auth_url: https://auth.thecluster.io/realms/thecluster/protocol/openid-connect/auth
-          token_url: http://keycloak-http.keycloak.svc/realms/thecluster/protocol/openid-connect/token
-          api_url: http://keycloak-http.keycloak.svc/realms/thecluster/protocol/openid-connect/userinfo
+          token_url: https://keycloak-http.keycloak.svc/realms/thecluster/protocol/openid-connect/token
+          api_url: https://keycloak-http.keycloak.svc/realms/thecluster/protocol/openid-connect/userinfo
           signout_redirect_url: https://auth.thecluster.io/realms/thecluster/protocol/openid-connect/logout?client_id=grafana&post_logout_redirect_uri=https%3A%2F%2Fprom.thecluster.io%2Flogin
+          tls_client_ca: /etc/grafana/thecluster-lan/ca.crt
           use_pkce: true
           # Anyone in neither group is refused.
           role_attribute_path: "contains(groups[*], 'grafana-admins') && 'Admin' || contains(groups[*], 'grafana-viewers') && 'Viewer'"
@@ -64,6 +65,11 @@ spec:
           type: prometheus
           access: proxy
           url: http://prometheus-longterm-0.prometheus-operated.monitoring.svc:9090
+      extraConfigmapMounts:
+        - name: thecluster-lan-ca
+          configMap: thecluster-lan-ca
+          mountPath: /etc/grafana/thecluster-lan
+          readOnly: true
       envValueFrom:
         GF_AUTH_GENERIC_OAUTH_CLIENT_SECRET:
           secretKeyRef:
