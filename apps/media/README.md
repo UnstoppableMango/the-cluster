@@ -38,10 +38,10 @@ If the restored database will not open, scale Plex to 0 again and, in `Plug-in S
 ## Configarr
 
 `configarr-cronjob.yml` applies `configarr-config.yml` to Sonarr, Sonarr 4K, Radarr and Radarr 4K at 04:00 Chicago time.
-It manages the TRaSH profiles and custom formats, quality sizes, naming, root folders, the qBittorrent download clients and hardlinks, and nothing else, so other settings changed in a UI survive a run.
-Nothing it does not manage is deleted.
+It manages the TRaSH profiles and custom formats, quality sizes, naming, root folders, the qBittorrent download clients and hardlinks, and deletes nothing, so other settings changed in a UI survive a run.
+While `DRY_RUN` is on in the CronJob, a run only logs what it would change.
 
-To run it now and read what it changed:
+To run it now and read its diff:
 
 ```sh
 kubectl -n media create job --from=cronjob/configarr configarr-manual

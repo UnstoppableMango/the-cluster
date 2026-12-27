@@ -1,7 +1,7 @@
-# Configarr's config, applied nightly by configarr-cronjob.yml. Only what is
-# listed here is managed; anything else set in a UI is left alone.
-# Profiles are TRaSH's, by trash_id:
+# Configarr's config, applied nightly by configarr-cronjob.yml; see the
+# README's Configarr section. Profiles are TRaSH's, by trash_id:
 # https://github.com/TRaSH-Guides/Guides/tree/master/docs/json
+
 # Anchors and merge keys share blocks between instances, which needs
 # CONFIGARR_ENABLE_MERGE.
 qbittorrent: &qbittorrent
@@ -19,8 +19,6 @@ sonarr:
     include:
       - template: 72dae194fc92bf828f32cde7744e51a1 # WEB-1080p
         source: TRASH
-      # Anime is a series type, picked when a series is added under
-      # /data/anime/media with this profile and the anime tag.
       - template: 20e0fc959f1f1704bed501f23bdae76f # [Anime] Remux-1080p
         source: TRASH
     root_folders:

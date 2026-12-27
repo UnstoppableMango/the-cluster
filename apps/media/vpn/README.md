@@ -2,7 +2,7 @@
 
 Every media pod that reaches the internet leaves through a gluetun sidecar in that pod on PIA WireGuard (#4825).
 gluetun's firewall is the kill switch, since flannel enforces no NetworkPolicy: only the pod and service CIDRs are reachable outside the tunnel.
-Plex, copyparty, Configarr and the VPN monitor stay off the VPN.
+Plex, copyparty and Configarr stay off the VPN.
 
 A Deployment or StatefulSet opts in with the label `thecluster.io/vpn: pia`, and gets:
 
