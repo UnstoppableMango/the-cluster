@@ -16,4 +16,4 @@ The plain HTTP port stays open for the two proxies that terminate TLS themselves
 
 - A new in-cluster client mounts `thecluster-lan-ca` and uses the `https://` Service address; `http://` to Keycloak is only for a proxy in front of it.
 - Keycloak's management port serves TLS too, so its probes use HTTPS, and a ServiceMonitor added later has to as well.
-- Clients trust whatever the bundle holds, so a new `thecluster.lan` CA key breaks sign-in until Keycloak's certificate is reissued.
+- Clients trust whatever the bundle holds, so the `thecluster.lan` CA keeps its key across renewals (`rotationPolicy: Never`). Replacing that key means reissuing every certificate it signed.
