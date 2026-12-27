@@ -20,8 +20,13 @@ metadata:
   name: plex-config-v2
   namespace: media
   labels:
+    app.kubernetes.io/name: plex
     backup.thecluster.io/schedule: daily
+    backup.thecluster.io/backblaze: "true"
     backup.thecluster.io/thecluster: "true"
+  # Reverting this app must not delete its settings.
+  annotations:
+    kustomize.toolkit.fluxcd.io/prune: disabled
 spec:
   storageClassName: fast-rwo
   accessModes:
