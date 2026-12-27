@@ -11,6 +11,16 @@
 		"country": "Canada"
 	},
 	{
+		"app": "radarr",
+		"url": "http://radarr:8000",
+		"country": "Canada"
+	},
+	{
+		"app": "radarr-4k",
+		"url": "http://radarr-4k:8000",
+		"country": "Canada"
+	},
+	{
 		"app": "deemix",
 		"url": "http://deemix:8000",
 		"country": "United States"

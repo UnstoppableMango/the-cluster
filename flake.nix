@@ -7,6 +7,16 @@
     systems.url = "github:UnstoppableMango/nix-systems";
     nix-kube-generators.url = "github:farcaller/nix-kube-generators";
 
+    # Only a version string is read from it, so nothing of its own nixpkgs is needed.
+    kubepkgs = {
+      url = "github:unmango/kubepkgs";
+      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.flake-parts.follows = "flake-parts";
+      inputs.systems.follows = "systems";
+      inputs.treefmt-nix.follows = "treefmt-nix";
+      inputs.gomod2nix.follows = "mangopkgs/gomod2nix";
+    };
+
     treefmt-nix.url = "github:numtide/treefmt-nix";
     treefmt-nix.inputs.nixpkgs.follows = "nixpkgs";
 

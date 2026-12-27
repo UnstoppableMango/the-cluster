@@ -39,6 +39,7 @@ resources:
   - deemix-service.yml
   - deemix-httproute.yml
   - deemix-external-secret.yml
+  - radarr
 components:
   - vpn
   - sign-in

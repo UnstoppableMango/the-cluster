@@ -80,6 +80,9 @@ A deprecated class is deleted once `git grep` finds no reference and `kubectl ge
 | filesystem `replicated` (`replicated-metadata`, `replicated-data`) | archive, music, anime, slackpack subvolumes                                      | every subvolume is copied into `erasure-coded-standard` and its consumers repointed                                                                                 |
 | `velero-default.rgw.*`                                             | nothing (control and log objects only); no CR references them                    | deleted from the toolbox                                                                                                                                            |
 
+Files on those images that exist nowhere else go to the `archive` claim in `apps/archive`, on `standard-rwx`, through `hack/archive-copy.sh`, one image at a time.
+A copy counts as done when its Job reports no differences and equal file counts; the image is deleted by hand after that.
+
 ## Failure domains
 
 Two nodes carry OSDs: gaea (163.7 TiB HDD across 20 OSDs) and zeus (54.6 TiB HDD, 3.6 TiB SSD).

@@ -34,6 +34,7 @@ resources:
   - ../../apps/vcs/ks.yaml
   - ../../apps/pulumi/ks.yaml
   - ../../apps/backstage/ks.yaml
+  - ../../apps/archive/ks.yaml
   - ../../infrastructure/controllers/cert-manager-system/crds/ks.yaml
   - ../../infrastructure/controllers/cert-manager-system/ks.yaml
   - ../../infrastructure/controllers/metallb-system/ks.yaml
