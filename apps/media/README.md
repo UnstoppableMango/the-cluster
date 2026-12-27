@@ -34,3 +34,19 @@ The subshell stops at the first step that fails:
 ```
 
 If the restored database will not open, scale Plex to 0 again and, in `Plug-in Support/Databases/`, replace `com.plexapp.plugins.library.db` and `com.plexapp.plugins.library.blobs.db` with their newest dated copies, deleting their `-wal` and `-shm` files.
+
+## Configarr
+
+`configarr-cronjob.yml` applies `configarr-config.yml` to Sonarr, Sonarr 4K, Radarr and Radarr 4K at 04:00 Chicago time.
+It manages the TRaSH profiles and custom formats, quality sizes, naming, root folders, the qBittorrent download clients and hardlinks, and nothing else, so other settings changed in a UI survive a run.
+Nothing it does not manage is deleted.
+
+To run it now and read what it changed:
+
+```sh
+kubectl -n media create job --from=cronjob/configarr configarr-manual
+kubectl -n media logs -f job/configarr-manual
+```
+
+Anime is a series type in Sonarr, not a root folder setting.
+Add an anime series under `/data/anime/media` with the `[Anime] Remux-1080p` profile, the Anime series type and the `anime` tag, which sends its downloads to the `anime` category.

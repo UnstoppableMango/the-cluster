@@ -44,6 +44,7 @@ resources:
   - sonarr/sonarr
   - sonarr/sonarr-4k/config-pvc.yml
   - sonarr/sonarr-4k
+  - configarr-cronjob.yml
 components:
   - vpn
   - sign-in
@@ -75,3 +76,7 @@ configMapGenerator:
     namespace: media
     files:
       - config.json=deemix-config.json
+  - name: configarr
+    namespace: media
+    files:
+      - config.yml=configarr-config.yml

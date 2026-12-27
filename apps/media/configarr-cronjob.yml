@@ -1,0 +1,95 @@
+# Applies configarr-config.yml to Sonarr, Sonarr 4K, Radarr and Radarr 4K
+# every night.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: configarr
+  namespace: media
+spec:
+  schedule: "0 4 * * *"
+  timeZone: America/Chicago
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 0
+      activeDeadlineSeconds: 1800
+      template:
+        # Off the VPN on purpose: it reaches only GitHub, to clone the TRaSH
+        # guides, and the arrs over their Services. A gluetun sidecar would
+        # also keep the Job from ever completing.
+        spec:
+          restartPolicy: Never
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1000
+            runAsGroup: 1000
+          containers:
+            - name: configarr
+              image: ghcr.io/raydak-labs/configarr:1.45.0
+              env:
+                # Logs what a run would change and changes nothing.
+                - name: DRY_RUN
+                  value: "true"
+                - name: CONFIGARR_ENABLE_MERGE
+                  value: "true"
+                - name: CONFIG_LOCATION
+                  value: /config/config.yml
+                - name: HOME
+                  value: /tmp
+                - name: SONARR_API_KEY
+                  valueFrom:
+                    secretKeyRef:
+                      name: arr-api-keys
+                      key: sonarr
+                - name: SONARR_4K_API_KEY
+                  valueFrom:
+                    secretKeyRef:
+                      name: arr-api-keys
+                      key: sonarr-4k
+                - name: RADARR_API_KEY
+                  valueFrom:
+                    secretKeyRef:
+                      name: arr-api-keys
+                      key: radarr
+                - name: RADARR_4K_API_KEY
+                  valueFrom:
+                    secretKeyRef:
+                      name: arr-api-keys
+                      key: radarr-4k
+                - name: QBITTORRENT_PASSWORD
+                  valueFrom:
+                    secretKeyRef:
+                      name: qbittorrent
+                      key: password
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop: ["ALL"]
+              # A local run against all four instances peaked near 80Mi.
+              resources:
+                requests:
+                  cpu: 50m
+                  memory: 96Mi
+                limits:
+                  cpu: 500m
+                  memory: 256Mi
+              volumeMounts:
+                - name: config
+                  mountPath: /config
+                  readOnly: true
+                # The guides are cloned fresh on each run.
+                - name: repos
+                  mountPath: /app/repos
+                - name: tmp
+                  mountPath: /tmp
+          volumes:
+            - name: config
+              configMap:
+                name: configarr
+            - name: repos
+              emptyDir: {}
+            - name: tmp
+              emptyDir: {}

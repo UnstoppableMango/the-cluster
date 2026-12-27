@@ -1,0 +1,133 @@
+# Configarr's config, applied nightly by configarr-cronjob.yml. Only what is
+# listed here is managed; anything else set in a UI is left alone.
+# Profiles are TRaSH's, by trash_id:
+# https://github.com/TRaSH-Guides/Guides/tree/master/docs/json
+# Anchors and merge keys share blocks between instances, which needs
+# CONFIGARR_ENABLE_MERGE.
+qbittorrent: &qbittorrent
+  host: qbittorrent
+  port: 8080
+  username: admin
+  password: !env QBITTORRENT_PASSWORD
+
+sonarr:
+  sonarr:
+    base_url: http://sonarr:8989
+    api_key: !env SONARR_API_KEY
+    quality_definition:
+      type: series
+    include:
+      - template: 72dae194fc92bf828f32cde7744e51a1 # WEB-1080p
+        source: TRASH
+      # Anime is a series type, picked when a series is added under
+      # /data/anime/media with this profile and the anime tag.
+      - template: 20e0fc959f1f1704bed501f23bdae76f # [Anime] Remux-1080p
+        source: TRASH
+    root_folders:
+      - /data/tv/media
+      - /data/anime/media
+    media_naming: &sonarr-naming
+      series: plex-tvdb
+      season: default
+      episodes:
+        rename: true
+        standard: default
+        daily: default
+        anime: default
+    media_management: &media-management
+      copyUsingHardlinks: true
+    download_clients:
+      data:
+        - &sonarr-qbittorrent
+          name: qBittorrent
+          type: qbittorrent
+          remove_completed_downloads: true
+          remove_failed_downloads: true
+          fields:
+            <<: *qbittorrent
+            tv_category: tv
+        # Sonarr prefers a client whose tag the series carries, so anime
+        # downloads land in the anime claim and hardlink into it.
+        - <<: *sonarr-qbittorrent
+          name: qBittorrent anime
+          tags: [anime]
+          fields:
+            <<: *qbittorrent
+            tv_category: anime
+
+  sonarr-4k:
+    base_url: http://sonarr-4k:8989
+    api_key: !env SONARR_4K_API_KEY
+    quality_definition:
+      type: series
+    include:
+      - template: d1498e7d189fbe6c7110ceaabb7473e6 # WEB-2160p
+        source: TRASH
+    # Rejects Dolby Vision without an HDR10 fallback layer.
+    custom_format_groups:
+      - trash_guide:
+          - id: d776a1ea912a117d66d83b880ff2055d # [HDR Formats] DV (w/o HDR fallback)
+        assign_scores_to:
+          - name: WEB-2160p
+    root_folders:
+      - /data/tv4k/media
+    media_naming: *sonarr-naming
+    media_management: *media-management
+    download_clients:
+      data:
+        - <<: *sonarr-qbittorrent
+          fields:
+            <<: *qbittorrent
+            tv_category: tv4k
+
+radarr:
+  radarr:
+    base_url: http://radarr:7878
+    api_key: !env RADARR_API_KEY
+    quality_definition:
+      type: movie
+    include:
+      - template: d1d67249d3890e49bc12e275d989a7e9 # HD Bluray + WEB
+        source: TRASH
+    root_folders:
+      - /data/movies/media
+    media_naming: &radarr-naming
+      folder: plex-tmdb
+      movie:
+        rename: true
+        standard: plex-tmdb
+    media_management: *media-management
+    download_clients:
+      data:
+        - &radarr-qbittorrent
+          name: qBittorrent
+          type: qbittorrent
+          remove_completed_downloads: true
+          remove_failed_downloads: true
+          fields:
+            <<: *qbittorrent
+            movie_category: movies
+
+  radarr-4k:
+    base_url: http://radarr-4k:7878
+    api_key: !env RADARR_4K_API_KEY
+    quality_definition:
+      type: movie
+    include:
+      - template: 64fb5f9858489bdac2af690e27c8f42f # UHD Bluray + WEB
+        source: TRASH
+    custom_format_groups:
+      - trash_guide:
+          - id: 7fc2751eef7e6bdc70b74136e5e35c76 # [HDR Formats] DV (w/o HDR fallback)
+        assign_scores_to:
+          - name: UHD Bluray + WEB
+    root_folders:
+      - /data/movies4k/media
+    media_naming: *radarr-naming
+    media_management: *media-management
+    download_clients:
+      data:
+        - <<: *radarr-qbittorrent
+          fields:
+            <<: *qbittorrent
+            movie_category: movies4k
