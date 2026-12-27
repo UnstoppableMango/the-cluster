@@ -1,0 +1,9 @@
+# One Sonarr, built by ../sonarr and ../sonarr-4k with their own libraries.
+# Each config claim sits beside its instance and is listed by ../../kustomization.yaml
+# itself: kustomize cannot tell two renamed copies of one claim apart.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - deployment.yml
+  - service.yml
+  - httproute.yml

@@ -19,5 +19,15 @@
 		"app": "radarr-4k",
 		"url": "http://radarr-4k:8000",
 		"country": "Canada"
+	},
+	{
+		"app": "sonarr",
+		"url": "http://sonarr:8000",
+		"country": "Canada"
+	},
+	{
+		"app": "sonarr-4k",
+		"url": "http://sonarr-4k:8000",
+		"country": "Canada"
 	}
 ]
