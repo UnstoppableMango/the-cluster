@@ -24,7 +24,7 @@ defaults:
         fsGroup: 1001
       containers:
         - name: runner
-          image: ghcr.io/unmango/actions-runner:2.338.2@sha256:296050b2d984cbbb11ccf7ed5c81032aa48e1dc7681ba8bfa1595ce4d60de777
+          image: ghcr.io/unmango/actions-runner:2.338.2@sha256:db95cc526a87ab01b082644559b49ec9f46e2cbbdd4da3bf700802c338e0b0ef
           command: [/home/runner/run.sh]
           volumeMounts:
             - name: work
@@ -70,7 +70,7 @@ scaleSets: []
 #         fsGroup: 1001
 #       containers:
 #         - name: runner
-#           image: ghcr.io/unmango/actions-runner:2.338.2@sha256:296050b2d984cbbb11ccf7ed5c81032aa48e1dc7681ba8bfa1595ce4d60de777
+#           image: ghcr.io/unmango/actions-runner:2.338.2@sha256:db95cc526a87ab01b082644559b49ec9f46e2cbbdd4da3bf700802c338e0b0ef
 #           command: [/home/runner/run.sh]
 #           resources:
 #             requests:

@@ -35,6 +35,7 @@ resources:
   - prowlarr-deployment.yml
   - prowlarr-service.yml
   - prowlarr-httproute.yml
+  - radarr
   - sonarr/sonarr/config-pvc.yml
   - sonarr/sonarr
   - sonarr/sonarr-4k/config-pvc.yml

@@ -22,6 +22,7 @@ dprint fmt      # JSON, Markdown, and TOML only; not wired into make fmt or CI
 It also runs `checks.prometheus-rules`, which reduces every PrometheusRule file to its `spec` and runs `promtool test rules` over each `*.test.yml` beside them in `apps/` and `infrastructure/`.
 And it runs `checks.hack-scripts`, the `node --test` suites beside the Renovate post-upgrade scripts in `hack/` (`node --test 'hack/*.test.mjs'` runs them directly).
 And `checks.vpn-monitor`, the unit tests of the VPN monitor's script (`python3 -m unittest test_vpn_monitor` from `apps/media`).
+And `checks.manifests-unique`, which builds the rendered tree and fails when two apps render the same object.
 Run it before pushing manifest changes.
 
 ### Other
@@ -63,6 +64,20 @@ Use `stringData` with empty values so the user can populate and seal it.
 Never commit real credentials.
 Create a stub with mode 0600, and scope that to the one command, as in `(umask 077; $EDITOR hack/secrets/<path>.yml)`.
 Never tell anyone to run a bare `umask` in their shell: it outlives the stub, and every directory made afterwards, git's object directories included, loses its execute bit.
+
+### Rendered manifests
+
+`nix build .#manifests` renders the cluster's desired state as plain YAML, one directory per Flux Kustomization path and one file per object, named `<kind>-<namespace>-<name>.yaml`.
+Nothing applies that tree yet; the [hermetic cluster map](https://github.com/UnstoppableMango/the-cluster/issues/4832) has the decisions behind it and what is still open.
+Only `apps/thecluster-lan` renders so far, and `clusters/` is copied in as it is.
+
+An app is a `default.nix` beside its manifests, found by scanning `apps/` and `infrastructure/`, that calls `mkApp` (`nix/mk-app.nix`).
+`mkApp` runs `helm template` for each chart, with the Kubernetes version rosequartz runs and the API versions listed in `nix/manifests.nix`, then one `kustomize build` over the chart output, the directory's own `kustomization.yaml` and the app's `patches`.
+An OCI chart is pinned inline with `fetchOciChart`, whose `hash` is the chart's layer digest in the registry.
+A render fails when a chart emits a Helm hook.
+
+Until something applies the tree, an app keeps its HelmRelease and chart source for Flux and deletes them from its render with a patch, so its values exist twice, and a change to one copy has to be made in the other.
+`nix run .#diff` runs `kubectl diff` between the rendered apps and the cluster the current kubeconfig names.
 
 ### Nixery images
 
