@@ -1,7 +1,7 @@
 # VPN Component
 
 Every media pod that reaches the internet leaves through a gluetun sidecar in that pod on PIA WireGuard (#4825).
-gluetun's firewall is the kill switch, since flannel enforces no NetworkPolicy: only the pod and service CIDRs are reachable outside `wg0`.
+gluetun's firewall is the kill switch, since flannel enforces no NetworkPolicy: only the pod and service CIDRs are reachable outside the tunnel.
 Plex, copyparty and Configarr stay off the VPN.
 
 A Deployment or StatefulSet opts in with the label `thecluster.io/vpn: pia`, and gets:
@@ -37,6 +37,6 @@ A strategic merge patch puts its list items ahead of the rest, so the patch list
 Before a pod joins the stack, record in its PR:
 
 - its public IP is a PIA address in its region: `kubectl -n media exec <pod> -c gluetun -- wget -qO- https://ipinfo.io`;
-- with the tunnel cut (`ip link set wg0 down` in the gluetun container), outbound traffic from the app stops while a cluster Service still answers;
+- with the tunnel cut (`ip link set tun0 down` in the gluetun container, which names the WireGuard link `tun0`), outbound traffic from the app stops while a cluster Service still answers;
 - after `kill 1` in the gluetun container, the app still resolves a cluster name.
 - while gluetun is down after that kill, `iptables -S` shows DROP policies.
