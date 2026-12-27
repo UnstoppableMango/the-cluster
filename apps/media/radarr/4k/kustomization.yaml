@@ -1,0 +1,22 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../base
+nameSuffix: -4k
+labels:
+  - pairs:
+      app.kubernetes.io/name: radarr-4k
+    includeSelectors: true
+    includeTemplates: true
+patches:
+  - path: volumes.yml
+  # Names kustomize does not suffix itself.
+  - target:
+      kind: HTTPRoute
+    patch: |-
+      - op: replace
+        path: /spec/hostnames/0
+        value: radarr-4k.thecluster.lan
+      - op: replace
+        path: /spec/rules/0/backendRefs/0/name
+        value: radarr-4k

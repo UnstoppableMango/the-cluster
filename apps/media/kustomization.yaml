@@ -35,6 +35,7 @@ resources:
   - prowlarr-deployment.yml
   - prowlarr-service.yml
   - prowlarr-httproute.yml
+  - radarr
 components:
   - vpn
   - sign-in
