@@ -28,11 +28,12 @@ spec:
           - name: ndots
             value: "1"
       initContainers:
-        # Gives the app's user a fresh config claim, which the CSI driver
-        # creates owned by root.
-        - name: config-owner
+        # linuxserver's init runs as the app's user only when that user owns
+        # /run; otherwise it treats the pod as root and s6-setuidgid fails.
+        # Also gives the user the config claim's root, and nothing below it.
+        - name: owner
           image: lscr.io/linuxserver/radarr:6.4.4.10685-ls327
-          command: ["chown", "1000:1000", "/config"]
+          command: ["chown", "1000:1000", "/config", "/run"]
           securityContext:
             runAsUser: 0
             readOnlyRootFilesystem: true
@@ -50,6 +51,8 @@ spec:
           volumeMounts:
             - name: config
               mountPath: /config
+            - name: run
+              mountPath: /run
       containers:
         - name: radarr
           image: lscr.io/linuxserver/radarr:6.4.4.10685-ls327
