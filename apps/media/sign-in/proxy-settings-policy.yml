@@ -26,6 +26,9 @@ spec:
     - group: gateway.networking.k8s.io
       kind: HTTPRoute
       name: deemix
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: bazarr
   buffering:
     bufferSize: 16k
     buffers:
