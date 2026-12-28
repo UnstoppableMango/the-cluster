@@ -69,19 +69,21 @@ spec:
             limits:
               memory: 1Gi
           # Resolving a cluster name catches a pod whose DNS broke when
-          # gluetun restarted.
+          # gluetun restarted. /api/v1/status would call GitHub for a version
+          # check, so the probes read the public settings instead.
           livenessProbe:
             exec:
               command:
                 - sh
                 - -c
-                - nslookup kubernetes.default.svc.cluster.local && wget -qO /dev/null http://127.0.0.1:5055/api/v1/status
+                - nslookup kubernetes.default.svc.cluster.local && wget -qO /dev/null http://127.0.0.1:5055/api/v1/settings/public
+            # Database migrations run before the server listens.
             initialDelaySeconds: 20
             timeoutSeconds: 10
             periodSeconds: 30
           readinessProbe:
             httpGet:
-              path: /api/v1/status
+              path: /api/v1/settings/public
               port: 5055
             periodSeconds: 10
           ports:
