@@ -1,0 +1,196 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: bazarr
+  namespace: media
+  labels:
+    thecluster.io/vpn: pia
+    thecluster.io/sign-in: keycloak
+spec:
+  replicas: 1
+  # The config claim is ReadWriteOncePod.
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: bazarr
+  template:
+    metadata:
+      # The sign-in Component's sidecar lands first in the list.
+      annotations:
+        kubectl.kubernetes.io/default-container: bazarr
+      labels:
+        app.kubernetes.io/name: bazarr
+        thecluster.io/workload: interactive
+    spec:
+      # No fsGroup: the kubelet would chown every library mount recursively.
+      dnsConfig:
+        options:
+          - name: ndots
+            value: "1"
+      initContainers:
+        # linuxserver's init runs as the app's user only when that user owns
+        # /run; otherwise it treats the pod as root and s6-setuidgid fails.
+        # Also gives the user the config claim's root, and nothing below it.
+        - name: owner
+          image: lscr.io/linuxserver/bazarr:v1.6.3-ls378
+          command: ["chown", "1000:1000", "/config", "/run"]
+          securityContext:
+            runAsUser: 0
+            readOnlyRootFilesystem: true
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+              add: [CHOWN]
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              memory: 32Mi
+          volumeMounts:
+            - name: config
+              mountPath: /config
+            - name: run
+              mountPath: /run
+        # Bazarr reads no settings from the environment, so the first start
+        # gets a config file naming Sonarr, Radarr and the keys. Later starts
+        # keep whatever the UI saved. auth.type is YAML null, Bazarr's None:
+        # oauth2-proxy signs people in.
+        - name: seed
+          image: lscr.io/linuxserver/bazarr:v1.6.3-ls378
+          command: ["sh", "-c"]
+          args:
+            - |
+              set -eu
+              file=/config/config/config.yaml
+              [ -e "$file" ] && exit 0
+              mkdir -p /config/config
+              cat > "$file.new" <<EOF
+              auth:
+                type: null
+                apikey: $BAZARR_KEY
+              general:
+                ip: 127.0.0.1
+                use_sonarr: true
+                use_radarr: true
+              sonarr:
+                ip: sonarr.media.svc.cluster.local
+                port: 8989
+                apikey: $SONARR_KEY
+              radarr:
+                ip: radarr.media.svc.cluster.local
+                port: 7878
+                apikey: $RADARR_KEY
+              EOF
+              mv "$file.new" "$file"
+          env:
+            - name: BAZARR_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: arr-api-keys
+                  key: bazarr
+            - name: SONARR_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: arr-api-keys
+                  key: sonarr
+            - name: RADARR_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: arr-api-keys
+                  key: radarr
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1000
+            runAsGroup: 1000
+            readOnlyRootFilesystem: true
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              memory: 32Mi
+          volumeMounts:
+            - name: config
+              mountPath: /config
+      containers:
+        - name: bazarr
+          image: lscr.io/linuxserver/bazarr:v1.6.3-ls378
+          env:
+            - name: TZ
+              value: America/Chicago
+          # Non-root and read-only, so linuxserver's init skips PUID and PGID.
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1000
+            runAsGroup: 1000
+            readOnlyRootFilesystem: true
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+          resources:
+            requests:
+              cpu: 20m
+              memory: 192Mi
+            limits:
+              memory: 512Mi
+          # Resolving a cluster name catches a pod whose DNS broke when
+          # gluetun restarted. The image has no nslookup command, only busybox's.
+          livenessProbe:
+            exec:
+              command:
+                - sh
+                - -c
+                - busybox nslookup kubernetes.default.svc.cluster.local && curl -fsS -o /dev/null http://127.0.0.1:6767/api/system/ping
+            timeoutSeconds: 10
+            periodSeconds: 30
+          # exec, not httpGet: the seeded config listens only on loopback.
+          readinessProbe:
+            exec:
+              command:
+                - curl
+                - -fsS
+                - -o
+                - /dev/null
+                - http://127.0.0.1:6767/api/system/ping
+            timeoutSeconds: 5
+            periodSeconds: 10
+          volumeMounts:
+            - name: config
+              mountPath: /config
+            # s6 writes its services here, and must be able to exec them.
+            - name: run
+              mountPath: /run
+            - name: tmp
+              mountPath: /tmp
+            # Subtitles go beside the media.
+            - name: tv
+              mountPath: /data/tv
+            - name: anime
+              mountPath: /data/anime
+            - name: movies
+              mountPath: /data/movies
+      volumes:
+        - name: config
+          persistentVolumeClaim:
+            claimName: bazarr-config
+        - name: run
+          emptyDir:
+            medium: Memory
+            sizeLimit: 64Mi
+        - name: tmp
+          emptyDir:
+            sizeLimit: 256Mi
+        - name: tv
+          persistentVolumeClaim:
+            claimName: tv
+        - name: anime
+          persistentVolumeClaim:
+            claimName: anime
+        - name: movies
+          persistentVolumeClaim:
+            claimName: movies

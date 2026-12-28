@@ -45,6 +45,10 @@ resources:
   - sonarr/sonarr-4k/config-pvc.yml
   - sonarr/sonarr-4k
   - configarr-cronjob.yml
+  - bazarr-config-pvc.yml
+  - bazarr-deployment.yml
+  - bazarr-service.yml
+  - bazarr-httproute.yml
   - seerr-config-pvc.yml
   - seerr-deployment.yml
   - seerr-service.yml
@@ -57,6 +61,7 @@ patches:
   - path: qbittorrent-vpn.yml
   - path: prowlarr-sidecars.yml
   - path: deemix-sidecars.yml
+  - path: bazarr-sidecars.yml
   - path: seerr-sidecars.yml
   # Both Deployments began as sonarr, so each patch names its target.
   - path: sonarr/sonarr/sidecars.yml
