@@ -55,7 +55,8 @@ spec:
               mountPath: /run
         # Bazarr reads no settings from the environment, so the first start
         # gets a config file naming Sonarr, Radarr and the keys. Later starts
-        # keep whatever the UI saved.
+        # keep whatever the UI saved. auth.type is YAML null, Bazarr's None:
+        # oauth2-proxy signs people in.
         - name: seed
           image: lscr.io/linuxserver/bazarr:v1.6.3-ls378
           command: ["sh", "-c"]
@@ -138,7 +139,7 @@ spec:
             limits:
               memory: 512Mi
           # Resolving a cluster name catches a pod whose DNS broke when
-          # gluetun restarted. The image has no nslookup of its own.
+          # gluetun restarted. The image has no nslookup command, only busybox's.
           livenessProbe:
             exec:
               command:
