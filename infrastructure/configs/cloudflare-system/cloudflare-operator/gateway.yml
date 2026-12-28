@@ -106,3 +106,13 @@ spec:
           selector:
             matchLabels:
               kubernetes.io/metadata.name: renovate-operator
+    - name: requests
+      hostname: requests.thecluster.io
+      port: 80
+      protocol: HTTP
+      allowedRoutes:
+        namespaces:
+          from: Selector
+          selector:
+            matchLabels:
+              kubernetes.io/metadata.name: media

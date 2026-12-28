@@ -1,0 +1,107 @@
+# No sign-in Component: Seerr signs people in with their Plex accounts.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: seerr
+  namespace: media
+  labels:
+    thecluster.io/vpn: pia
+spec:
+  replicas: 1
+  # The config claim is ReadWriteOncePod.
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: seerr
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: seerr
+        thecluster.io/workload: interactive
+    spec:
+      dnsConfig:
+        options:
+          - name: ndots
+            value: "1"
+      initContainers:
+        # Gives the image's user the config claim's root, and nothing below it.
+        - name: owner
+          image: ghcr.io/seerr-team/seerr:v3.5.2
+          command: ["chown", "1000:1000", "/app/config"]
+          securityContext:
+            runAsUser: 0
+            readOnlyRootFilesystem: true
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+              add: [CHOWN]
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              cpu: 100m
+              memory: 32Mi
+          volumeMounts:
+            - name: config
+              mountPath: /app/config
+      containers:
+        - name: seerr
+          image: ghcr.io/seerr-team/seerr:v3.5.2
+          # The image's npm start, without npm writing to a read-only home.
+          command: ["node", "dist/index.js"]
+          env:
+            - name: TZ
+              value: America/Chicago
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1000
+            runAsGroup: 1000
+            readOnlyRootFilesystem: true
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+          resources:
+            requests:
+              cpu: 50m
+              memory: 256Mi
+            limits:
+              memory: 1Gi
+          # Resolving a cluster name catches a pod whose DNS broke when
+          # gluetun restarted.
+          livenessProbe:
+            exec:
+              command:
+                - sh
+                - -c
+                - nslookup kubernetes.default.svc.cluster.local && wget -qO /dev/null http://127.0.0.1:5055/api/v1/status
+            initialDelaySeconds: 20
+            timeoutSeconds: 10
+            periodSeconds: 30
+          readinessProbe:
+            httpGet:
+              path: /api/v1/status
+              port: 5055
+            periodSeconds: 10
+          ports:
+            - containerPort: 5055
+              name: http
+          volumeMounts:
+            # SQLite, settings.json, logs and the image cache.
+            - name: config
+              mountPath: /app/config
+            - name: next-cache
+              mountPath: /app/.next/cache
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: config
+          persistentVolumeClaim:
+            claimName: seerr-config
+        - name: next-cache
+          emptyDir:
+            sizeLimit: 256Mi
+        - name: tmp
+          emptyDir:
+            sizeLimit: 256Mi
