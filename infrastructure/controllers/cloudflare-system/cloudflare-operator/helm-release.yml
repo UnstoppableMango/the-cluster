@@ -34,7 +34,7 @@ spec:
       image:
         repository: ghcr.io/unmango/cloudflare-operator
         # The chart renders repository:tag verbatim, so the digest rides on the tag.
-        tag: 0.9.0@sha256:ebc0afe882bd52fe1b0de540368392049d06f0266bc5f03b481626ca1c6485d6
+        tag: 0.10.0@sha256:63b8ab8d1814670023280b69659c9779dfedb9487a6ec6f64758a414998f5d16
     ingressClass:
       enabled: true
       name: cloudflare
