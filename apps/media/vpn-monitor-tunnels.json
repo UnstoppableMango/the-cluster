@@ -39,5 +39,10 @@
 		"app": "bazarr",
 		"url": "http://bazarr:8000",
 		"country": "Canada"
+	},
+	{
+		"app": "seerr",
+		"url": "http://seerr:8000",
+		"country": "Canada"
 	}
 ]

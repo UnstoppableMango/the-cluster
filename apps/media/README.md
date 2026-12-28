@@ -52,3 +52,22 @@ kubectl -n media logs -f "job/$job"
 
 Anime is a series type in Sonarr, not a root folder setting.
 Add an anime series under `/data/anime/media` with the `[Anime] Remux-1080p` profile, the Anime series type and the `anime` tag, which sends its downloads to the `anime` category.
+
+## Seerr
+
+Seerr is public at `requests.thecluster.io` through the Cloudflare tunnel, the one media UI outside the LAN.
+It signs people in with their Plex accounts, so only accounts the Plex server is shared with get in.
+Its lookups to TMDB and plex.tv leave through the VPN Component, and it reaches Plex, Sonarr and Radarr over their Services.
+
+Its settings live in its UI and on the `seerr-config` claim.
+On a fresh claim, the first Plex account to sign in becomes the owner, so finish the setup as soon as the pod is Ready:
+
+1. Sign in with Erik's Plex account.
+2. Under Plex, use `plex-plex-media-server.media.svc.cluster.local`, port 32400, without SSL, and sync the libraries.
+3. Under Services, add Radarr at `radarr`, port 7878, as the default server, and Radarr 4K at `radarr-4k`, port 7878, as the default 4K server.
+   Each takes its key from the `arr-api-keys` Secret, and its root folder and profile from what Configarr set.
+4. Add Sonarr at `sonarr`, port 8989, and Sonarr 4K at `sonarr-4k`, port 8989, the same way, with `/data/anime/media` as Sonarr's anime root folder.
+5. Under General, set the Application URL to `https://requests.thecluster.io` and turn on Enable Proxy Support, since requests arrive through Envoy.
+6. Under Users, turn on Enable Plex Sign-In and set the default permissions to Request and Auto-Approve, without any 4K permission.
+
+The owner has every permission, 4K included, so Erik needs no grant of his own.

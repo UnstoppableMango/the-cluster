@@ -49,6 +49,10 @@ resources:
   - bazarr-deployment.yml
   - bazarr-service.yml
   - bazarr-httproute.yml
+  - seerr-config-pvc.yml
+  - seerr-deployment.yml
+  - seerr-service.yml
+  - seerr-httproute.yml
 components:
   - vpn
   - sign-in
@@ -58,6 +62,7 @@ patches:
   - path: prowlarr-sidecars.yml
   - path: deemix-sidecars.yml
   - path: bazarr-sidecars.yml
+  - path: seerr-sidecars.yml
   # Both Deployments began as sonarr, so each patch names its target.
   - path: sonarr/sonarr/sidecars.yml
     target:

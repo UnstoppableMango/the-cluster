@@ -1,0 +1,18 @@
+# Seerr's settings for the VPN Component.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: seerr
+  namespace: media
+spec:
+  template:
+    spec:
+      initContainers:
+        # Listed first because a patch puts its items ahead of the rest, and
+        # pia-config must run before gluetun.
+        - name: pia-config
+        - name: gluetun
+          env:
+            # The UI, for the Cloudflare tunnel's Envoy.
+            - name: VPN_INPUT_PORTS
+              value: "5055"
