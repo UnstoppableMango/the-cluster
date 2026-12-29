@@ -1,5 +1,5 @@
 # Applies configarr-config.yml to Sonarr, Sonarr 4K, Radarr and Radarr 4K
-# every night, once DRY_RUN is off.
+# every night.
 apiVersion: batch/v1
 kind: CronJob
 metadata:
@@ -29,10 +29,6 @@ spec:
             - name: configarr
               image: ghcr.io/raydak-labs/configarr:1.45.0
               env:
-                # On until the first run's diff against the real instances is
-                # reviewed, so the first runs only log what they would change.
-                - name: DRY_RUN
-                  value: "true"
                 - name: CONFIGARR_ENABLE_MERGE
                   value: "true"
                 - name: CONFIG_LOCATION
