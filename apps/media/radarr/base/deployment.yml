@@ -32,7 +32,7 @@ spec:
         # /run; otherwise it treats the pod as root and s6-setuidgid fails.
         # Also gives the user the config claim's root, and nothing below it.
         - name: owner
-          image: lscr.io/linuxserver/radarr:6.4.4.10685-ls327
+          image: lscr.io/linuxserver/radarr:7.1.2.11103-ls333
           command: ["chown", "1000:1000", "/config", "/run"]
           securityContext:
             runAsUser: 0
@@ -55,7 +55,7 @@ spec:
               mountPath: /run
       containers:
         - name: radarr
-          image: lscr.io/linuxserver/radarr:6.4.4.10685-ls327
+          image: lscr.io/linuxserver/radarr:7.1.2.11103-ls333
           env:
             - name: TZ
               value: America/Chicago
