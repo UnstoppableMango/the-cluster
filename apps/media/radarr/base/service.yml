@@ -12,7 +12,7 @@ spec:
     - port: 80
       targetPort: 4180
       name: http
-    # The API, for Prowlarr and Seerr.
+    # The API, for Prowlarr, Seerr and, in the HD library, Bazarr.
     - port: 7878
       targetPort: 7878
       name: http-api

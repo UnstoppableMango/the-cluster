@@ -14,7 +14,7 @@ spec:
         - name: pia-config
         - name: gluetun
           env:
-            # oauth2-proxy for the HTTPRoute, and the API for Prowlarr.
+            # oauth2-proxy for the HTTPRoute, and the API for Prowlarr and Bazarr.
             - name: VPN_INPUT_PORTS
               value: "4180,8989"
       containers:

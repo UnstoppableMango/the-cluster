@@ -64,7 +64,7 @@
 			"customType": "regex",
 			"managerFilePatterns": [
 				"/^apps/nixery/deployment\\.yml$/",
-				"/^apps/gitea-runners/stateful-set\\.yml$/"
+				"/^apps/gitea-runners/runner/stateful-set\\.yml$/"
 			],
 			"matchStrings": [
 				"name: NIXERY_CHANNEL\\s+value: \"?(?<currentDigest>[a-f0-9]{40})\"?",
@@ -81,7 +81,7 @@
 			"description": "git-refs gives a nixpkgs commit no release timestamp, so the nix preset's minimumReleaseAge would hold it forever.",
 			"matchFileNames": [
 				"apps/nixery/deployment.yml",
-				"apps/gitea-runners/stateful-set.yml"
+				"apps/gitea-runners/runner/stateful-set.yml"
 			],
 			"matchDatasources": [
 				"git-refs"

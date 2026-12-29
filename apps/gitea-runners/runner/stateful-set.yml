@@ -1,5 +1,6 @@
 # One host-mode Gitea Actions runner, registered to a single repository: gitea.thecluster.io
-# lets anyone sign up, and jobs run with this pod's ServiceAccount.
+# lets anyone sign up, and jobs run with this pod's ServiceAccount. nix/ registers a copy to
+# the nix org, whose repositories only its members can create.
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
@@ -71,7 +72,7 @@ spec:
               unset TOKEN; exec gitea-runner daemon
           env:
             - name: NIXPKGS
-              value: github:NixOS/nixpkgs/23bf3288d87fd6d46b0f2ef6e7050b770839f5d6
+              value: github:NixOS/nixpkgs/08188e72276848880a783b2a36619fe3766f3173
             - name: TOKEN
               valueFrom:
                 secretKeyRef:
