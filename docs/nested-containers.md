@@ -29,7 +29,7 @@ A ValidatingAdmissionPolicy rejects a pod with `runtimeClassName: nested-contain
 
 ## dind recipe
 
-`apps/claude/deployment.yml` runs dockerd as a native sidecar with this shape:
+A pod runs dockerd as a native sidecar with this shape:
 
 ```yaml
 spec:

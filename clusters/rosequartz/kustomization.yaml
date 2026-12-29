@@ -7,7 +7,6 @@ resources:
   - ../../apps/unmango-runners/ks.yaml
   - ../../apps/pihole/rosequartz/ks.yaml
   - ../../apps/renovate/ks.yaml
-  - ../../apps/claude/ks.yaml
   - ../../apps/palworld/ks.yaml
   - ../../apps/slackerworld/ks.yaml
   - ../../apps/adventureworld/ks.yaml
