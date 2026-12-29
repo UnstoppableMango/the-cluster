@@ -71,7 +71,7 @@ spec:
               unset TOKEN; exec gitea-runner daemon
           env:
             - name: NIXPKGS
-              value: github:NixOS/nixpkgs/23bf3288d87fd6d46b0f2ef6e7050b770839f5d6
+              value: github:NixOS/nixpkgs/08188e72276848880a783b2a36619fe3766f3173
             - name: TOKEN
               valueFrom:
                 secretKeyRef:
