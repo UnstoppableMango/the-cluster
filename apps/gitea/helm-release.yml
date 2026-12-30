@@ -151,6 +151,9 @@ spec:
           CRUD_ACTIONS: always
           WIKI: always
           MERGES: always
+        # Gitea 29 defaults to this too. It applies only to new repositories.
+        repository.pull-request:
+          DEFAULT_DELETE_BRANCH_AFTER_MERGE: true
       oauth:
         - name: GitHub
           provider: github
