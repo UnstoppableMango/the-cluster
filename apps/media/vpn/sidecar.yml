@@ -80,9 +80,12 @@ spec:
                 done
               done
               cat "$saved" > /etc/resolv.conf
+              # PIA port forwarding verifies the server's TLS certificate by
+              # name, and falls back to the hostname when that fails.
               SERVER_NAMES="$(cat /gluetun/wireguard/hostname)"
+              SERVER_HOSTNAMES="$SERVER_NAMES"
               FIREWALL_INPUT_PORTS="8000${VPN_INPUT_PORTS:+,$VPN_INPUT_PORTS}"
-              export SERVER_NAMES FIREWALL_INPUT_PORTS
+              export SERVER_NAMES SERVER_HOSTNAMES FIREWALL_INPUT_PORTS
               # When gluetun fails to set up its firewall it flushes the rules
               # and accepts everything before it exits, which would let the
               # app out until the next start. Drop everything once it exits.
