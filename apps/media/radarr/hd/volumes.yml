@@ -10,6 +10,14 @@ metadata:
 spec:
   template:
     spec:
+      # The library's media/, so the app can add it as a root folder and
+      # create a folder per title in it. Not recursive.
+      initContainers:
+        - name: owner
+          command: ["chown", "1000:1000", "/config", "/run", "/data/movies/media"]
+          volumeMounts:
+            - name: library
+              mountPath: /data/movies
       containers:
         - name: radarr
           volumeMounts:

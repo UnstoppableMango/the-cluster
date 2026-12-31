@@ -8,6 +8,14 @@ metadata:
 spec:
   template:
     spec:
+      # The library's media/, so the app can add it as a root folder and
+      # create a folder per title in it. Not recursive.
+      initContainers:
+        - name: owner
+          command: ["chown", "1000:1000", "/config", "/run", "/data/tv4k/media"]
+          volumeMounts:
+            - name: tv4k
+              mountPath: /data/tv4k
       containers:
         - name: sonarr
           env:
