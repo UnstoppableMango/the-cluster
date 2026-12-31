@@ -40,7 +40,7 @@ spec:
         # The dirty page cache of the ~600 MB copy is charged to the container, so a
         # limit below the copy size OOM-kills cp.
         - name: init-dind-externals
-          image: ghcr.io/unmango/actions-runner:2.338.2@sha256:db95cc526a87ab01b082644559b49ec9f46e2cbbdd4da3bf700802c338e0b0ef
+          image: ghcr.io/unmango/actions-runner:2.338.2@sha256:f2b05aa33dc7f2b2479dcc9baaff837a1f434fc390a78c291283d119861fa2f2
           command: ["cp", "-r", "/home/runner/externals/.", "/home/runner/tmpDir/"]
           resources:
             requests:
@@ -107,7 +107,7 @@ spec:
               readOnly: true
         containers:
         - name: runner
-          image: ghcr.io/unmango/actions-runner:2.338.2@sha256:db95cc526a87ab01b082644559b49ec9f46e2cbbdd4da3bf700802c338e0b0ef
+          image: ghcr.io/unmango/actions-runner:2.338.2@sha256:f2b05aa33dc7f2b2479dcc9baaff837a1f434fc390a78c291283d119861fa2f2
           command: [/home/runner/run.sh]
           env:
             - name: DOCKER_HOST
