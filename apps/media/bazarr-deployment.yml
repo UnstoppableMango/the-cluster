@@ -123,6 +123,11 @@ spec:
           env:
             - name: TZ
               value: America/Chicago
+            # The image ships most of Bazarr uncompiled, and the read-only root
+            # keeps Python from caching bytecode beside it, so every start
+            # compiled it all again. /tmp outlives a container restart.
+            - name: PYTHONPYCACHEPREFIX
+              value: /tmp/pycache
           # Non-root and read-only, so linuxserver's init skips PUID and PGID.
           securityContext:
             runAsNonRoot: true
@@ -134,10 +139,24 @@ spec:
               drop: [ALL]
           resources:
             requests:
-              cpu: 20m
+              # Startup is CPU-bound for about a minute; on a busy node 20m
+              # stretched it past the liveness probe's window.
+              cpu: 250m
               memory: 192Mi
             limits:
               memory: 512Mi
+          # Gives a cold start five minutes before liveness counts.
+          startupProbe:
+            exec:
+              command:
+                - curl
+                - -fsS
+                - -o
+                - /dev/null
+                - http://127.0.0.1:6767/api/system/ping
+            timeoutSeconds: 5
+            periodSeconds: 10
+            failureThreshold: 30
           # Resolving a cluster name catches a pod whose DNS broke when
           # gluetun restarted. The image has no nslookup command, only busybox's.
           livenessProbe:
