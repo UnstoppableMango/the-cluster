@@ -1,6 +1,6 @@
 # One host-mode Gitea Actions runner, registered to a single repository: gitea.thecluster.io
-# lets anyone sign up, and jobs run with this pod's ServiceAccount. nix/ registers a copy to
-# the nix org, whose repositories only its members can create.
+# lets anyone sign up, and jobs run with this pod's ServiceAccount. nix/ and android/
+# register copies to those orgs, whose repositories only their members can create.
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:

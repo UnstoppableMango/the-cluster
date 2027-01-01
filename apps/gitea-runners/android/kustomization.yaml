@@ -1,0 +1,26 @@
+# A third runner, registered to the android org rather than unmango/mve.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - service-account.yml
+  - ../runner
+labels:
+  - pairs:
+      app: act-runner-android
+    includeSelectors: true
+patches:
+  - target:
+      kind: StatefulSet
+    patch: |-
+      - op: replace
+        path: /metadata/name
+        value: act-runner-android
+      - op: replace
+        path: /spec/serviceName
+        value: act-runner-android
+      - op: replace
+        path: /spec/template/spec/serviceAccountName
+        value: act-runner-android
+      - op: replace
+        path: /spec/template/spec/containers/0/env/1/valueFrom/secretKeyRef/name
+        value: android-registration-token
