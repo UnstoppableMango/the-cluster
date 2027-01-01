@@ -5,3 +5,4 @@ resources:
   - service-account.yml
   - runner
   - nix
+  - android
