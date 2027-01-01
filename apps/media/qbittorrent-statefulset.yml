@@ -97,9 +97,6 @@ spec:
           volumeMounts:
             - name: config
               mountPath: /config
-            # Torrents from before /data finish seeding here, until #5036.
-            - name: downloads
-              mountPath: /downloads
             - name: movies
               mountPath: /data/movies
             - name: movies4k
@@ -114,9 +111,6 @@ spec:
         - name: seed-config
           configMap:
             name: qbittorrent-seed-config
-        - name: downloads
-          persistentVolumeClaim:
-            claimName: qbittorrent-downloads
         - name: movies
           persistentVolumeClaim:
             claimName: movies

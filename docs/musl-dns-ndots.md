@@ -331,7 +331,7 @@ spec:
   Names keep working, but a name with at least `ndots` dots is tried as absolute first, so it leaks one query upstream before the search list.
   Under `ndots:1` that includes `data.prod.`; under `ndots:2` it is `data.prod.svc.` and the like, while `data.prod` is searched first.
 - **Existing overrides.**
-  The `deluge` and `qbittorrent` StatefulSets in `apps/media` set `ndots:1`, and `plex` sets `ndots:0`.
+  The `qbittorrent` StatefulSet in `apps/media` sets `ndots:1`, and `plex` sets `ndots:0`.
   qBittorrent's init container is `python:3.13.3-alpine3.20`.
   Any musl container in those pods cannot resolve `svc.ns` names.
   They appear to use only external names today.
